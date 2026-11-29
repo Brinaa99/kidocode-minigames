@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pirate Cove 3D — Treasure Seeker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #0c263b;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: #f8fafc; user-select: none;
+    }
+    #c { display: block; width: 100%; height: 100%; }
+
+    #hud {
+      position: fixed; inset: 0; pointer-events: none;
+      padding: 20px 24px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .hud-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .brand-icon { color: #facc15; font-size: 18px; }
+    .brand-title { font-size: 13px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
+    .brand-sub { font-size: 10px; letter-spacing: 1.6px; color: rgba(248,250,252,0.65); text-transform: uppercase; }
+
+    .glass-card {
+      background: rgba(13, 27, 42, 0.72);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+    .task-card { width: 290px; padding: 16px 18px; }
+    .task-header {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 10px; letter-spacing: 1.4px; text-transform: uppercase;
+      color: rgba(248,250,252,0.58); margin-bottom: 6px;
+    }
+    .task-title {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 21px; font-weight: 600; margin-bottom: 6px;
+    }
+    .task-desc { font-size: 12px; line-height: 1.45; color: rgba(248,250,252,0.72); margin-bottom: 12px; }
+    .task-list { list-style: none; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 8px; }
+    .task-item {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; padding: 4px 0; color: rgba(248,250,252,0.88);
+    }
+    .task-item.done { color: #4ade80; text-decoration: line-through; opacity: 0.75; }
+    .task-num { color: rgba(248,250,252,0.45); margin-right: 8px; font-variant-numeric: tabular-nums; }
+    .task-footer {
+      display: flex; justify-content: space-between; align-items: center;
+      border-top: 1px solid rgba(255,255,255,0.08); margin-top: 8px; padding-top: 8px;
+      font-size: 10px; letter-spacing: 1.2px; text-transform: uppercase; color: rgba(248,250,252,0.65);
+    }
+
+    .waypoint-pill {
+      padding: 10px 18px; text-align: center; min-width: 118px;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+    }
+    .wp-label { font-size: 10px; letter-spacing: 1.4px; text-transform: uppercase; color: rgba(248,250,252,0.7); }
+    .wp-arrow { font-size: 16px; color: #facc15; display: inline-block; transition: transform 0.08s linear; }
+    .wp-dist { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+    .hud-right { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+    .top-bar-right { display: flex; align-items: center; gap: 8px; pointer-events: auto; }
+    .status-pill {
+      padding: 7px 14px; border-radius: 99px; font-size: 11px; font-weight: 600;
+      letter-spacing: 1.2px; text-transform: uppercase; display: flex; align-items: center; gap: 7px;
+    }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 8px #4ade80; }
+    .circle-btn {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: rgba(13, 27, 42, 0.78); backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.18); color: #f8fafc;
+      font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .score-badge { padding: 8px 14px; text-align: right; min-width: 96px; }
+    .score-num { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .score-num span { color: #facc15; margin-right: 4px; font-size: 14px; }
+    .score-lbl { font-size: 9px; letter-spacing: 1.4px; text-transform: uppercase; color: rgba(248,250,252,0.58); }
+
+    .minimap-box { padding: 8px; text-align: center; }
+    #minimap { display: block; border-radius: 50%; background: rgba(9, 20, 32, 0.85); border: 1px solid rgba(255,255,255,0.16); }
+    .mm-label { font-size: 9px; letter-spacing: 1.4px; text-transform: uppercase; color: rgba(248,250,252,0.58); margin-top: 5px; }
+
+    .hud-bottom {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      font-size: 10px; letter-spacing: 1.4px; text-transform: uppercase; color: rgba(248,250,252,0.62);
+    }
+    .keybinds { display: flex; gap: 16px; flex-wrap: wrap; }
+    .keybinds b { color: #f8fafc; font-weight: 600; }
+
+    #popups { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+    .popup {
+      position: absolute; font-weight: 700; font-size: 15px;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.85);
+      animation: floatUp 0.85s ease-out forwards; transform: translate(-50%, -50%);
+    }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.85); }
+      100% { opacity: 0; transform: translate(-50%, -140%) scale(1); }
+    }
+
+    .overlay {
+      position: fixed; inset: 0; z-index: 20;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(8, 22, 36, 0.72); backdrop-filter: blur(10px);
+    }
+    .overlay.hidden { display: none; }
+    .modal { max-width: 440px; width: 92%; padding: 32px 28px; text-align: center; }
+    .modal h1 { font-family: 'Fraunces', Georgia, serif; font-size: 34px; font-weight: 700; margin-bottom: 8px; }
+    .modal p { font-size: 14px; line-height: 1.55; color: rgba(248,250,252,0.78); margin-bottom: 22px; }
+    .primary-btn {
+      width: 100%; padding: 13px 22px; border: none; border-radius: 10px;
+      background: #facc15; color: #0f172a; font-size: 15px; font-weight: 700; cursor: pointer;
+    }
+    .credit { margin-top: 14px; font-size: 11px; color: rgba(248,250,252,0.48); }
+    .credit a { color: #fde68a; text-decoration: none; }
+
+    @media (max-width: 720px) {
+      .task-card { width: 210px; padding: 12px; }
+      .hud-bottom { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <div id="popups"></div>
+
+  <div id="hud">
+    <div class="hud-top">
+      <div>
+        <div class="brand">
+          <span class="brand-icon">✦</span>
+          <div>
+            <div class="brand-title">Pirate Cove</div>
+            <div class="brand-sub">Treasure Seeker</div>
+          </div>
+        </div>
+        <div class="glass-card task-card">
+          <div class="task-header">
+            <span>Cove Field Tasks</span>
+            <span id="tasksDoneCount">0 / 3 Done</span>
+          </div>
+          <div class="task-title">Explore Pirate Cove</div>
+          <div class="task-desc">Sail freely around the islands, recover chests, and sink rival brigantines.</div>
+          <ul class="task-list">
+            <li class="task-item" id="t1"><span><span class="task-num">01</span>Chests</span><span id="t1Val">0 / 5</span></li>
+            <li class="task-item" id="t2"><span><span class="task-num">02</span>Brigantines</span><span id="t2Val">0 / 2</span></li>
+            <li class="task-item" id="t3"><span><span class="task-num">03</span>Barrels</span><span id="t3Val">0 / 3</span></li>
+          </ul>
+          <div class="task-footer">
+            <span>Voyage Timer</span>
+            <span id="timeVal" style="color:#facc15; font-weight:700;">60s</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card waypoint-pill">
+        <div class="wp-label">Find Chest</div>
+        <span class="wp-arrow" id="wpArrow">▲</span>
+        <div class="wp-dist" id="wpDist">-- m</div>
+      </div>
+
+      <div class="hud-right">
+        <div class="top-bar-right">
+          <div class="glass-card status-pill"><span class="status-dot"></span><span id="statusText">Trade Winds</span></div>
+          <button class="circle-btn" id="muteBtn" title="Toggle Sound">♪</button>
+          <button class="circle-btn" id="pauseBtn" title="Pause (ESC)">❚❚</button>
+        </div>
+        <div class="glass-card score-badge">
+          <div class="score-num"><span>✦</span><strong id="scoreVal">0</strong></div>
+          <div class="score-lbl">Gold</div>
+        </div>
+        <div class="glass-card minimap-box">
+          <canvas id="minimap" width="104" height="104"></canvas>
+          <div class="mm-label">Pirate Cove</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-bottom">
+      <div>Pirate Cove · Field Notes Vol. 03</div>
+      <div class="keybinds">
+        <span><b>WASD / Arrows</b> Sail</span>
+        <span><b>Shift</b> Wind Dash</span>
+        <span><b>Space / Click</b> Cannon</span>
+        <span><b>Esc</b> Pause</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="startOverlay">
+    <div class="glass-card modal">
+      <h1>Explore Pirate Cove</h1>
+      <p>Sail in any direction with WASD or Arrow keys, hold Shift for a Wind Dash, and press Space or Click to fire cannonballs. Follow the gold arrow to chests!</p>
+      <button class="primary-btn" id="startBtn">Set Sail</button>
+      <div class="credit">3D Models: <a href="https://polyfork.dev/kit/pirate-cove-2ebea4" target="_blank">Polyfork Pirate Cove Kit (CC BY 4.0)</a></div>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="pauseOverlay">
+    <div class="glass-card modal">
+      <h1>Voyage Paused</h1>
+      <p>Anchor dropped. Ready to resume whenever you are.</p>
+      <button class="primary-btn" id="resumeBtn">Raise Anchor</button>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="gameOverOverlay">
+    <div class="glass-card modal">
+      <h1>Voyage Complete</h1>
+      <p>Gold Plundered: <strong id="finalScore" style="color:#facc15;">0</strong> · Best: <strong id="bestScore">0</strong></p>
+      <button class="primary-btn" id="restartBtn">Sail Again</button>
+    </div>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module" src="./game.js?v=4"></script>
+</body>
+</html>

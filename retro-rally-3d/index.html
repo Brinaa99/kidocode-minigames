@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Retro Rally 3D — Sunset Highway</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;1,800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #160c24;
+      font-family: 'Inter', system-ui, sans-serif;
+      color: #f8fafc; user-select: none;
+    }
+    #c { display: block; width: 100%; height: 100%; }
+
+    #hud {
+      position: fixed; inset: 0; pointer-events: none;
+      padding: 20px 26px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .hud-top { display: flex; justify-content: space-between; align-items: flex-start; }
+    .hud-bottom { display: flex; justify-content: space-between; align-items: flex-end; }
+
+    .glass {
+      background: rgba(20, 11, 32, 0.68);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(251, 146, 60, 0.28);
+      border-radius: 12px;
+    }
+
+    .race-stats { padding: 12px 18px; display: flex; align-items: center; gap: 20px; }
+    .lbl { font-size: 10px; letter-spacing: 1.4px; text-transform: uppercase; color: #fdba74; }
+    .val {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 30px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums;
+    }
+    .divider { width: 1px; height: 30px; background: rgba(255,255,255,0.12); }
+
+    .top-actions { display: flex; align-items: center; gap: 8px; pointer-events: auto; }
+    .circle-btn {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: rgba(20, 11, 32, 0.74); backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.16); color: #f8fafc;
+      font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+
+    /* Motorsport Speedometer Cluster (Bottom-Right) */
+    .speedo {
+      padding: 14px 20px; min-width: 190px; text-align: right;
+    }
+    .speed-num {
+      font-family: 'Barlow Condensed', sans-serif; font-style: italic;
+      font-size: 46px; font-weight: 800; line-height: 0.95; color: #facc15;
+      font-variant-numeric: tabular-nums;
+    }
+    .speed-unit { font-size: 11px; letter-spacing: 1.5px; color: rgba(248,250,252,0.65); margin-left: 4px; }
+    .nitro-row { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+    .nitro-track { flex: 1; height: 6px; border-radius: 99px; background: rgba(255,255,255,0.12); overflow: hidden; }
+    .nitro-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #f97316, #facc15); transition: width 0.12s; }
+
+    .key-hint { font-size: 10px; letter-spacing: 1.3px; text-transform: uppercase; color: rgba(248,250,252,0.5); }
+    .key-hint b { color: #f8fafc; }
+
+    #popups { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+    .popup {
+      position: absolute; font-weight: 700; font-size: 15px;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.85);
+      animation: floatUp 0.85s ease-out forwards; transform: translate(-50%, -50%);
+    }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.85); }
+      100% { opacity: 0; transform: translate(-50%, -140%) scale(1); }
+    }
+
+    .overlay {
+      position: fixed; inset: 0; z-index: 20;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(14, 8, 22, 0.78); backdrop-filter: blur(10px);
+    }
+    .overlay.hidden { display: none; }
+    .modal {
+      max-width: 440px; width: 92%; padding: 32px 28px; text-align: center;
+      background: rgba(24, 13, 38, 0.92); border: 1px solid rgba(251, 146, 60, 0.35); border-radius: 18px;
+    }
+    .modal h1 { font-family: 'Barlow Condensed', sans-serif; font-style: italic; font-size: 38px; font-weight: 800; margin-bottom: 8px; }
+    .modal p { font-size: 14px; line-height: 1.55; color: rgba(248,250,252,0.75); margin-bottom: 18px; }
+    .car-picker { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 18px; }
+    .car-opt {
+      padding: 10px 6px; border-radius: 10px; cursor: pointer;
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.14);
+      color: #f8fafc; font-size: 12px; font-weight: 600;
+    }
+    .car-opt.selected { background: rgba(250, 204, 21, 0.18); border-color: #facc15; color: #facc15; }
+    .primary-btn {
+      width: 100%; padding: 13px 22px; border: none; border-radius: 10px;
+      background: #f97316; color: #fff; font-size: 15px; font-weight: 700; cursor: pointer;
+    }
+    .credit { margin-top: 14px; font-size: 11px; color: rgba(248,250,252,0.45); }
+    .credit a { color: #fdba74; text-decoration: none; }
+    @media (max-width: 700px) { .key-hint { display: none; } }
+  </style>
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <div id="popups"></div>
+
+  <div id="hud">
+    <div class="hud-top">
+      <div class="glass race-stats">
+        <div>
+          <div class="lbl">Score</div>
+          <div class="val" id="scoreVal">0</div>
+        </div>
+        <div class="divider"></div>
+        <div>
+          <div class="lbl">Distance</div>
+          <div class="val"><span id="distVal">0</span><span style="font-size:16px; color:#fdba74;">m</span></div>
+        </div>
+        <div class="divider"></div>
+        <div>
+          <div class="lbl">Hull</div>
+          <div class="val" id="livesVal" style="color:#fb7185; font-size:22px;">♥♥♥</div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button class="circle-btn" id="muteBtn" title="Toggle Sound">♪</button>
+        <button class="circle-btn" id="pauseBtn" title="Pause (ESC)">❚❚</button>
+      </div>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="key-hint"><b>A / D · Arrows</b> Steer · <b>Shift / Space</b> Nitro · <b>Esc</b> Pause</div>
+      <div class="glass speedo">
+        <div><span class="speed-num" id="speedVal">105</span><span class="speed-unit">KM/H</span></div>
+        <div class="nitro-row">
+          <span class="lbl" style="font-size:9px;">Nitro</span>
+          <div class="nitro-track"><div class="nitro-fill" id="nitroFill"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="startOverlay">
+    <div class="modal">
+      <h1>RETRO RALLY 3D</h1>
+      <p>Pick your ride and tear down the sunset highway. Swerve near traffic for Close Call bonuses and grab Fuel Pumps for Nitro.</p>
+      <div class="car-picker">
+        <button class="car-opt selected" data-car="muscle">60s Muscle</button>
+        <button class="car-opt" data-car="coupe">80s Wedge</button>
+        <button class="car-opt" data-car="convertible">60s Roadster</button>
+      </div>
+      <button class="primary-btn" id="startBtn">Start Engine</button>
+      <div class="credit">3D Models: <a href="https://polyfork.dev/kit/racing-cars-kit-660d53" target="_blank">Polyfork Retro Cars Kit (CC BY 4.0)</a></div>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="pauseOverlay">
+    <div class="modal">
+      <h1>PAUSED</h1>
+      <p>Press Resume or Esc to get back on the highway.</p>
+      <button class="primary-btn" id="resumeBtn">Resume Drive</button>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="gameOverOverlay">
+    <div class="modal">
+      <h1>RACE OVER</h1>
+      <p>Final Score: <strong id="finalScore" style="color:#facc15;">0</strong> · Best: <strong id="bestScore">0</strong></p>
+      <button class="primary-btn" id="restartBtn">Race Again</button>
+    </div>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module" src="./game.js?v=4"></script>
+</body>
+</html>
