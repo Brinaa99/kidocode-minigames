@@ -178,7 +178,7 @@ export class ValleyBuilder {
     const sz = OBSERVATION_STATION.z;
 
     this.placeProp('tent', sx - 2.2, sz - 2.2, 3.1, 0.55);
-    const camp = this.placeProp('campfire', sx + 2.1, sz - 0.5, 0.75, 0.2);
+    const camp = this.placeProp('campfire', sx + 2.1, sz - 0.5, 0.42, 0.2);
 
     this.campLight = new THREE.PointLight(0xffa452, 2.8, 13);
     this.campLight.position.set(camp.position.x, camp.position.y + 0.9, camp.position.z);
@@ -439,7 +439,7 @@ export class ValleyBuilder {
       group.position.set(res.x, baseY, res.z);
 
       const key = modelForType[res.type] || 'crate';
-      const itemMesh = this.assets.spawnStatic(key, { scale: this.targetScale(key, 1.15) });
+      const itemMesh = this.assets.spawnStatic(key, { scale: this.targetScale(key, 0.68) });
       itemMesh.position.y = 0.35;
 
       const ring = this.createPromptRing(0xfacc15, 1.05);

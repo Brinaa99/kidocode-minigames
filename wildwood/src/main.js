@@ -283,7 +283,12 @@ document.addEventListener('fullscreenchange', () => {
 
 async function bootstrap() {
   ui.render();
-  await assets.loadAll((loaded, total) => ui.setLoading(loaded, total));
+  try {
+    await assets.loadAll((loaded, total) => ui.setLoading(loaded, total));
+  } catch (err) {
+    uiRoot.innerHTML = `<div class="loading-screen"><div class="ww-card loading-box"><p class="eyebrow">LOAD ERROR</p><h2>Could not load 3D assets</h2><p style="font-size:12px;color:#fca5a5;margin:10px 0;">${err?.message || err}</p><button type="button" class="ww-btn primary" onclick="location.reload()">Retry</button></div></div>`;
+    return;
+  }
 
   valley = new ValleyBuilder(setup.scene, assets);
   valley.build();

@@ -18,6 +18,7 @@ export class UiManager {
     this.lastPos = { x: -14.5, z: -12 };
     this.muted = false;
     this.fullscreen = false;
+    this.hudCache = {};
   }
 
   setLoading(loaded, total) {
@@ -59,91 +60,124 @@ export class UiManager {
     const eco = this.lastEco;
     if (!eco) return;
 
-    const zoneEl = this.root.querySelector('#zone-name');
-    if (zoneEl) zoneEl.textContent = getZoneName(this.lastPos.x, this.lastPos.z);
+    const zoneName = getZoneName(this.lastPos.x, this.lastPos.z);
+    if (this.hudCache.zone !== zoneName) {
+      this.hudCache.zone = zoneName;
+      const zoneEl = this.root.querySelector('#zone-name');
+      if (zoneEl) zoneEl.textContent = zoneName;
+    }
 
-    const obsEl = this.root.querySelector('#obs-count');
-    if (obsEl) obsEl.textContent = `${eco.speciesObserved.length}/${SPECIES_CATALOG.length} Observed`;
+    const obsText = `${eco.speciesObserved.length}/${SPECIES_CATALOG.length} Observed`;
+    if (this.hudCache.obs !== obsText) {
+      this.hudCache.obs = obsText;
+      const obsEl = this.root.querySelector('#obs-count');
+      if (obsEl) obsEl.textContent = obsText;
+    }
 
-    const bars = [
-      ['water', eco.waterQuality, false],
-      ['soil', eco.soilHealth, false],
-      ['veg', eco.vegetationCover, false],
-      ['hab', eco.habitatQuality, false],
-      ['bio', eco.biodiversity, false],
-    ];
-    for (const [id, val, inv] of bars) {
-      const valEl = this.root.querySelector(`#val-${id}`);
-      const fillEl = this.root.querySelector(`#fill-${id}`);
-      if (valEl) valEl.textContent = `${val}%`;
-      if (fillEl) {
-        fillEl.style.width = `${val}%`;
-        fillEl.style.backgroundColor = this.barColor(val, inv);
+    const barKey = `${eco.waterQuality}-${eco.soilHealth}-${eco.vegetationCover}-${eco.habitatQuality}-${eco.biodiversity}`;
+    if (this.hudCache.bars !== barKey) {
+      this.hudCache.bars = barKey;
+      const bars = [
+        ['water', eco.waterQuality, false],
+        ['soil', eco.soilHealth, false],
+        ['veg', eco.vegetationCover, false],
+        ['hab', eco.habitatQuality, false],
+        ['bio', eco.biodiversity, false],
+      ];
+      for (const [id, val, inv] of bars) {
+        const valEl = this.root.querySelector(`#val-${id}`);
+        const fillEl = this.root.querySelector(`#fill-${id}`);
+        if (valEl) valEl.textContent = `${val}%`;
+        if (fillEl) {
+          fillEl.style.width = `${val}%`;
+          fillEl.style.backgroundColor = this.barColor(val, inv);
+        }
       }
     }
 
-    const missionWrap = this.root.querySelector('#mission-list');
-    if (missionWrap) {
-      const { missions } = getMissionStatus(eco);
-      missionWrap.innerHTML = missions
-        .map(
-          (m) => `
-          <div class="mission-item ${m.done ? 'done' : ''}">
-            <span class="m-dot">${m.done ? '✓' : ''}</span>
-            <div>
-              <b>${m.title}</b>
-              <small>${m.detail}</small>
-            </div>
-          </div>`
-        )
-        .join('');
+    const { missions } = getMissionStatus(eco);
+    const mKey = missions.map((m) => `${m.done}:${m.detail}`).join('|');
+    if (this.hudCache.missions !== mKey) {
+      this.hudCache.missions = mKey;
+      const missionWrap = this.root.querySelector('#mission-list');
+      if (missionWrap) {
+        missionWrap.innerHTML = missions
+          .map(
+            (m) => `
+            <div class="mission-item ${m.done ? 'done' : ''}">
+              <span class="m-dot">${m.done ? '✓' : ''}</span>
+              <div>
+                <b>${m.title}</b>
+                <small>${m.detail}</small>
+              </div>
+            </div>`
+          )
+          .join('');
+      }
     }
 
-    const invWrap = this.root.querySelector('#inv-counts');
-    if (invWrap) {
-      invWrap.innerHTML = `
-        <span class="inv-chip">Seeds: <b>${eco.inventory.treeSeeds}</b></span>
-        <span class="inv-chip">Bulbs: <b>${eco.inventory.flowerBulbs}</b></span>
-        <span class="inv-chip">Compost: <b>${eco.inventory.compost}</b></span>
-        <span class="inv-chip">Bio-Filters: <b>${eco.inventory.bioFilters}</b></span>
-        ${eco.inventory.invasiveSamples > 0 ? `<span class="inv-chip">Invasive Sample: <b>${eco.inventory.invasiveSamples}</b></span>` : ''}
-      `;
-    }
-
-    const plantWrap = this.root.querySelector('#plant-bar');
-    if (plantWrap) {
-      plantWrap.querySelectorAll('.plant-slot').forEach((btn) => {
-        btn.classList.toggle('active', btn.dataset.plant === eco.selectedPlantId);
-      });
-    }
-
-    const toastEl = this.root.querySelector('#event-toast');
-    if (toastEl) toastEl.textContent = eco.lastEvent;
-
-    const promptWrap = this.root.querySelector('#interact-slot');
-    if (promptWrap) {
-      if (this.lastPrompt) {
-        promptWrap.innerHTML = `
-          <div class="ww-card interact-pill">
-            <span>${this.lastPrompt.text}</span>
-            ${this.lastPrompt.actionBtn ? `<button type="button" class="ww-btn primary" id="btn-do-act">${this.lastPrompt.actionBtn}</button>` : ''}
-            ${this.lastPrompt.obsBtn ? `<button type="button" class="ww-btn" id="btn-do-obs">${this.lastPrompt.obsBtn}</button>` : ''}
-            ${this.lastPrompt.altBtn ? `<button type="button" class="ww-btn warn" id="btn-do-alt">${this.lastPrompt.altBtn}</button>` : ''}
-          </div>
+    const invKey = `${eco.inventory.treeSeeds}-${eco.inventory.flowerBulbs}-${eco.inventory.compost}-${eco.inventory.bioFilters}-${eco.inventory.invasiveSamples}`;
+    if (this.hudCache.inv !== invKey) {
+      this.hudCache.inv = invKey;
+      const invWrap = this.root.querySelector('#inv-counts');
+      if (invWrap) {
+        invWrap.innerHTML = `
+          <span class="inv-chip">Seeds: <b>${eco.inventory.treeSeeds}</b></span>
+          <span class="inv-chip">Bulbs: <b>${eco.inventory.flowerBulbs}</b></span>
+          <span class="inv-chip">Compost: <b>${eco.inventory.compost}</b></span>
+          <span class="inv-chip">Bio-Filters: <b>${eco.inventory.bioFilters}</b></span>
+          ${eco.inventory.invasiveSamples > 0 ? `<span class="inv-chip">Invasive Sample: <b>${eco.inventory.invasiveSamples}</b></span>` : ''}
         `;
-        const b1 = promptWrap.querySelector('#btn-do-act');
-        if (b1) b1.onclick = () => this.cb.onInteract?.();
-        const bObs = promptWrap.querySelector('#btn-do-obs');
-        if (bObs) bObs.onclick = () => this.cb.onObserve?.();
-        const b2 = promptWrap.querySelector('#btn-do-alt');
-        if (b2) b2.onclick = () => this.cb.onAltInteract?.();
-      } else {
-        promptWrap.innerHTML = '';
+      }
+    }
+
+    if (this.hudCache.plant !== eco.selectedPlantId) {
+      this.hudCache.plant = eco.selectedPlantId;
+      const plantWrap = this.root.querySelector('#plant-bar');
+      if (plantWrap) {
+        plantWrap.querySelectorAll('.plant-slot').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.plant === eco.selectedPlantId);
+        });
+      }
+    }
+
+    if (this.hudCache.toast !== eco.lastEvent) {
+      this.hudCache.toast = eco.lastEvent;
+      const toastEl = this.root.querySelector('#event-toast');
+      if (toastEl) toastEl.textContent = eco.lastEvent;
+    }
+
+    const promptKey = this.lastPrompt
+      ? `${this.lastPrompt.text}|${this.lastPrompt.actionBtn || ''}|${this.lastPrompt.obsBtn || ''}|${this.lastPrompt.altBtn || ''}`
+      : '';
+    if (this.hudCache.prompt !== promptKey) {
+      this.hudCache.prompt = promptKey;
+      const promptWrap = this.root.querySelector('#interact-slot');
+      if (promptWrap) {
+        if (this.lastPrompt) {
+          promptWrap.innerHTML = `
+            <div class="ww-card interact-pill">
+              <span>${this.lastPrompt.text}</span>
+              ${this.lastPrompt.actionBtn ? `<button type="button" class="ww-btn primary" id="btn-do-act">${this.lastPrompt.actionBtn}</button>` : ''}
+              ${this.lastPrompt.obsBtn ? `<button type="button" class="ww-btn" id="btn-do-obs">${this.lastPrompt.obsBtn}</button>` : ''}
+              ${this.lastPrompt.altBtn ? `<button type="button" class="ww-btn warn" id="btn-do-alt">${this.lastPrompt.altBtn}</button>` : ''}
+            </div>
+          `;
+          const b1 = promptWrap.querySelector('#btn-do-act');
+          if (b1) b1.onclick = () => this.cb.onInteract?.();
+          const bObs = promptWrap.querySelector('#btn-do-obs');
+          if (bObs) bObs.onclick = () => this.cb.onObserve?.();
+          const b2 = promptWrap.querySelector('#btn-do-alt');
+          if (b2) b2.onclick = () => this.cb.onAltInteract?.();
+        } else {
+          promptWrap.innerHTML = '';
+        }
       }
     }
   }
 
   render() {
+    this.hudCache = {};
     this.root.innerHTML = '';
 
     if (this.screen === 'LOADING') {

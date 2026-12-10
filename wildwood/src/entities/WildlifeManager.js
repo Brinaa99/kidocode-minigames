@@ -92,15 +92,6 @@ export class WildlifeManager {
     let bestD = Infinity;
     for (const c of this.creatures) {
       if (!c.wrapper.visible) continue;
-
-      if (c.observedRing) {
-        const alreadyObserved = ecoState.speciesObserved.includes(c.speciesId);
-        c.observedRing.visible = !alreadyObserved;
-        if (!alreadyObserved) {
-          const p = 0.92 + Math.sin(nowMs * 0.005) * 0.1;
-          c.observedRing.scale.set(p, p, 1);
-        }
-      }
       const d = Math.hypot(c.wrapper.position.x - playerPos.x, c.wrapper.position.z - playerPos.z);
       if (d < maxDist && d < bestD) {
         bestD = d;

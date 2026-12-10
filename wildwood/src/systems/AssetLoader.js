@@ -63,7 +63,7 @@ export class AssetLoader {
   async loadAll(onProgress) {
     const entries = Object.entries(ASSET_PATHS);
     let loaded = 0;
-    const batchSize = 6;
+    const batchSize = 12;
     for (let i = 0; i < entries.length; i += batchSize) {
       const slice = entries.slice(i, i + batchSize);
       await Promise.all(
