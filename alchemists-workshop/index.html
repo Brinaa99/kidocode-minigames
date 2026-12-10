@@ -46,6 +46,11 @@
           </section>
 
           <section class="experiment-dock" aria-label="Copper Cauldron Controls">
+            <div class="coach-banner" id="coach-banner">
+              <span class="coach-tag">GUIDE</span>
+              <span id="coach-text">Click ingredients on the wooden tray above, or check <b>Journal</b> for recipe clues!</span>
+            </div>
+
             <div class="dock-title">
               <span><strong>COPPER CAULDRON</strong> &mdash; Mixing Station</span>
               <span id="tool-label" class="tool-badge">TOOL · NONE</span>
@@ -59,7 +64,12 @@
               </div>
 
               <div class="heat-control">
-                <span>BURNER</span>
+                <span>HEAT</span>
+                <div class="heat-presets">
+                  <button type="button" class="heat-preset" data-temp="22" title="Cool temperature">Cool</button>
+                  <button type="button" class="heat-preset" data-temp="42" title="Warm temperature">Warm</button>
+                  <button type="button" class="heat-preset" data-temp="65" title="Hot temperature">Hot</button>
+                </div>
                 <button id="heat-down" type="button" aria-label="Lower temperature">&minus;</button>
                 <div class="heat-track"><i id="heat-fill"></i></div>
                 <button id="heat-up" type="button" aria-label="Raise temperature">+</button>
@@ -71,15 +81,19 @@
               <div class="tool-select" id="tool-select">
                 <button class="lab-tool selected" data-tool="none" type="button" title="No tool">
                   <span class="no-tool"></span>
+                  <small>None</small>
                 </button>
                 <button class="lab-tool" data-tool="mortar" type="button" title="Mortar and pestle">
                   <img src="./assets/interface/tool-mortar.svg" alt="Mortar and pestle" />
+                  <small>Mortar</small>
                 </button>
                 <button class="lab-tool" data-tool="dropper" type="button" title="Glass dropper">
                   <img src="./assets/interface/tool-dropper.svg" alt="Glass dropper" />
+                  <small>Dropper</small>
                 </button>
                 <button class="lab-tool" data-tool="alembic" type="button" title="Copper alembic">
                   <img src="./assets/interface/tool-alembic.svg" alt="Copper alembic" />
+                  <small>Alembic</small>
                 </button>
               </div>
               <button class="mix-button" id="mix-button" type="button" disabled>

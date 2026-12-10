@@ -34,6 +34,18 @@ class WorkshopScene extends Phaser.Scene {
       this.game.events.emit('workshop:collect', {
         id: obj.pickupId,
         onCollected: () => {
+          const pop = this.add
+            .text(obj.x, obj.y - 16, `+1 ${INGREDIENTS[obj.pickupId].name}`, {
+              fontFamily: 'system-ui, sans-serif',
+              fontSize: '11px',
+              fontStyle: 'bold',
+              color: '#fef3c7',
+              backgroundColor: '#2b1a12',
+              padding: { x: 5, y: 2 },
+            })
+            .setOrigin(0.5)
+            .setDepth(12);
+          this.tweens.add({ targets: pop, y: pop.y - 28, alpha: 0, duration: 900, onComplete: () => pop.destroy() });
           obj.disableInteractive();
           obj.setAlpha(0.3);
           obj.clearTint();
@@ -340,6 +352,12 @@ class AlchemistApp {
     document.querySelector('#clear-mix').onclick = () => this.clearMix();
     document.querySelector('#heat-up').onclick = () => this.setTemp(this.temperature + 5);
     document.querySelector('#heat-down').onclick = () => this.setTemp(this.temperature - 5);
+    document.querySelectorAll('.heat-preset').forEach((b) => {
+      b.onclick = () => {
+        this.setTemp(Number(b.dataset.temp));
+        this.audio.chime(460);
+      };
+    });
 
     document.querySelectorAll('.lab-tool').forEach((b) => {
       b.onclick = () => {
@@ -436,6 +454,7 @@ class AlchemistApp {
       };
     });
     document.querySelector('#mix-button').disabled = this.cauldron.length !== 2;
+    this.updateCoach();
   }
 
   mix() {
@@ -559,16 +578,25 @@ class AlchemistApp {
   }
 
   renderJournal() {
-    return `<div class="panel-intro">Recipes are earned through experiments. <b>The record appears only after a successful batch.</b></div>${
-      this.discovered.length
-        ? `<div class="journal-list">${this.discovered
-            .map((id) => {
-              const r = RECIPES.find((x) => x.id === id);
-              return `<article class="recipe-entry"><img src="./assets/potions/${r.icon}.svg" alt=""><div><small>FORMULA RECORDED</small><b>${r.name}</b><p>${r.ingredients.map((x) => INGREDIENTS[x].name).join(' + ')} · ${r.tool} · ${r.min}–${r.max}°</p><em>${r.note}</em></div></article>`;
-            })
-            .join('')}</div>`
-        : `<div class="locked-journal"><div class="journal-glyph">?</div><b>Pages waiting to be written</b><p>Try two ingredients together. Change the tool and temperature, then observe what happens.</p><div class="unknown-slots">${'<i></i>'.repeat(RECIPES.length)}</div><small>${RECIPES.length} RECIPES HIDDEN</small></div>`
-    }`;
+    const discoveredHtml = this.discovered.length
+      ? this.discovered
+          .map((id) => {
+            const r = RECIPES.find((x) => x.id === id);
+            return `<article class="recipe-entry"><img src="./assets/potions/${r.icon}.svg" alt=""><div><small>DISCOVERED FORMULA</small><b>${r.name}</b><p>${r.ingredients.map((x) => INGREDIENTS[x].name).join(' + ')} · ${r.tool} · ${r.min}–${r.max}°</p><em>${r.note}</em></div></article>`;
+          })
+          .join('')
+      : '';
+
+    const clueHtml = RECIPES.filter((r) => !this.discovered.includes(r.id))
+      .map((r) => {
+        const orderFor = this.orders.open.find((o) => o.product === r.id);
+        return `<article class="recipe-entry clue-card"><div class="journal-glyph">?</div><div><span class="clue-badge">${
+          orderFor ? `NEEDED BY ${orderFor.customer.toUpperCase()}` : 'APPRENTICE CLUE'
+        }</span><b>${r.name}</b><p>${r.clue}</p></div></article>`;
+      })
+      .join('');
+
+    return `<div class="panel-intro">Use the <b>Apprentice Clues</b> below to brew remedies, then unlock their full science notes!</div><div class="journal-list">${discoveredHtml}${clueHtml}</div>`;
   }
 
   renderOrders() {
@@ -638,12 +666,42 @@ class AlchemistApp {
     return `./assets/ingredients/${d.file || `${d.icon}.svg`}`;
   }
 
+  updateCoach() {
+    const coachEl = document.querySelector('#coach-text');
+    if (!coachEl) return;
+
+    const readyOrder = this.orders.open.find((o) => this.inventory.count(`potion:${o.product}`) > 0);
+    const ordersTab = document.querySelector('.tool-btn[data-panel="orders"]');
+    if (ordersTab) ordersTab.classList.toggle('has-ready', Boolean(readyOrder));
+
+    if (readyOrder) {
+      const r = RECIPES.find((x) => x.id === readyOrder.product);
+      coachEl.innerHTML = `You have <b>${r.name}</b>! Open <b>Orders</b> and click <b>DELIVER POTION</b> for ${readyOrder.customer} (+${readyOrder.reward}G).`;
+      return;
+    }
+
+    if (this.cauldron.length === 2) {
+      coachEl.innerHTML = 'Choose the matching <b>Tool</b> &amp; <b>Heat</b> (Cool/Warm/Hot), then click <b>BREW MIXTURE</b>!';
+      return;
+    }
+
+    const nextOrder = this.orders.open[0];
+    if (nextOrder) {
+      const r = RECIPES.find((x) => x.id === nextOrder.product);
+      coachEl.innerHTML = `<b>Goal (${nextOrder.customer}):</b> Brew <b>${r.name}</b> &mdash; ${r.clue}`;
+      return;
+    }
+
+    coachEl.innerHTML = 'All neighbors served! Spend Gold in <b>Restore</b> or discover all 7 formulas in <b>Journal</b>.';
+  }
+
   refresh() {
     document.querySelector('#coins').textContent = this.progress.coins;
     document.querySelector('#bag-count').textContent = `${this.inventory.used}/${this.inventory.capacity}`;
     document.querySelector('#recipe-count').textContent = this.discovered.length;
     document.querySelector('#order-count').textContent = this.orders.open.length;
     if (this.panel) this.renderPanel();
+    this.updateCoach();
   }
 
   toast(kicker, title, body) {
