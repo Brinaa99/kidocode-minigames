@@ -22,7 +22,7 @@ export const LEVELS = [
   {
     id: 1,
     name: 'Sunlit Meadow',
-    subtitle: 'Stage 01 · Run, Double-Jump & Stomp',
+    subtitle: '',
     skyColor: '#d7f3f7',
     bgTheme: 'sky',
     requiresKey: false,
@@ -48,7 +48,7 @@ export const LEVELS = [
   {
     id: 2,
     name: 'Amber Canyon',
-    subtitle: 'Stage 02 · Find the Key & Unlock the Gate',
+    subtitle: '',
     skyColor: '#fde6bd',
     bgTheme: 'sunset',
     requiresKey: true,
@@ -74,7 +74,7 @@ export const LEVELS = [
   {
     id: 3,
     name: 'Emerald Citadel',
-    subtitle: 'Stage 03 · Springs, Spikes & Sky Bats',
+    subtitle: '',
     skyColor: '#a7f3d0',
     bgTheme: 'forest',
     requiresKey: true,

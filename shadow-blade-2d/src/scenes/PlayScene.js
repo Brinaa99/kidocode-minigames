@@ -41,6 +41,9 @@ export default class PlayScene extends Phaser.Scene {
     this.touchState = { left: false, right: false };
     this.lastSafePos = null;
     this.stageEnded = false;
+    this.wasOnFloor = true;
+    this.lastStepDustAt = 0;
+    this.bgClouds = [];
   }
 
   create() {
@@ -69,7 +72,9 @@ export default class PlayScene extends Phaser.Scene {
     this.enemies = this.physics.add.group({ allowGravity: false });
 
     let spawnPos = { x: TILE * 2.5, y: TILE * 6 };
+    let spawnTile = { tx: 2, ty: 6 };
     let goalPos = { x: TILE * 38, y: TILE * 5 };
+    const groundOffset = this.level.bgTheme === 'sunset' ? 40 : 0;
 
     // Build tilemap from ASCII layout
     this.level.rows.forEach((rowStr, ty) => {
@@ -81,60 +86,74 @@ export default class PlayScene extends Phaser.Scene {
         if (ch === '#') {
           const leftSame = tx > 0 && rowStr[tx - 1] === '#';
           const rightSame = tx < rowStr.length - 1 && rowStr[tx + 1] === '#';
-          let frame = 2;
-          if (!leftSame && !rightSame) frame = 0;
-          else if (!leftSame) frame = 1;
-          else if (!rightSame) frame = 3;
-          this.solids.create(wx, wy, 'tiles', frame).setDisplaySize(TILE, TILE).refreshBody();
+          let frame = groundOffset + 2;
+          if (!leftSame && !rightSame) frame = groundOffset + 0;
+          else if (!leftSame) frame = groundOffset + 1;
+          else if (!rightSame) frame = groundOffset + 3;
+          this.solids.create(wx, wy, 'tiles', frame).setDisplaySize(TILE, TILE).refreshBody().setDepth(5);
         } else if (ch === 'D') {
-          this.solids.create(wx, wy, 'tiles', 24).setDisplaySize(TILE, TILE).refreshBody();
+          this.solids.create(wx, wy, 'tiles', 24).setDisplaySize(TILE, TILE).refreshBody().setDepth(5);
         } else if (ch === '=') {
           const leftSame = tx > 0 && rowStr[tx - 1] === '=';
           const rightSame = tx < rowStr.length - 1 && rowStr[tx + 1] === '=';
           let frame = 154;
           if (!leftSame && rightSame) frame = 153;
           else if (leftSame && !rightSame) frame = 155;
-          const plat = this.solids.create(wx, wy, 'tiles', frame).setDisplaySize(TILE, TILE);
+          const plat = this.solids.create(wx, wy, 'tiles', frame).setDisplaySize(TILE, TILE).setDepth(5);
           plat.refreshBody();
           plat.body.setSize(TILE, 24, true).setOffset(0, -14);
         } else if (ch === 'P') {
           spawnPos = { x: wx, y: wy };
+          spawnTile = { tx, ty };
         } else if (ch === 'F') {
           goalPos = { x: wx, y: wy };
         } else if (ch === 'o') {
-          const c = this.coinsGroup.create(wx, wy, 'tiles', 151).setDisplaySize(34, 34);
+          const glow = this.add.image(wx, wy, 'fx_light').setDisplaySize(46, 46).setAlpha(0.24).setTint(0xfde047).setBlendMode(Phaser.BlendModes.ADD).setDepth(4);
+          const c = this.coinsGroup.create(wx, wy, 'tiles', 151).setDisplaySize(34, 34).setDepth(6);
+          c.glow = glow;
           c.play('coin-spin');
           c.refreshBody();
         } else if (ch === 'G') {
-          const g = this.gemsGroup.create(wx, wy, 'tiles', 67).setDisplaySize(38, 38);
+          const glow = this.add.image(wx, wy, 'fx_light').setDisplaySize(54, 54).setAlpha(0.3).setTint(0x38bdf8).setBlendMode(Phaser.BlendModes.ADD).setDepth(4);
+          const g = this.gemsGroup.create(wx, wy, 'tiles', 67).setDisplaySize(38, 38).setDepth(6);
+          g.glow = glow;
           g.refreshBody();
-          this.tweens.add({ targets: g, y: wy - 6, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+          this.tweens.add({ targets: [g, glow], y: wy - 6, duration: 700, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
         } else if (ch === 'H') {
-          const h = this.heartsGroup.create(wx, wy, 'tiles', 44).setDisplaySize(34, 34);
+          const glow = this.add.image(wx, wy, 'fx_light').setDisplaySize(48, 48).setAlpha(0.28).setTint(0xf43f5e).setBlendMode(Phaser.BlendModes.ADD).setDepth(4);
+          const h = this.heartsGroup.create(wx, wy, 'tiles', 44).setDisplaySize(34, 34).setDepth(6);
+          h.glow = glow;
           h.refreshBody();
-          this.tweens.add({ targets: h, y: wy - 5, duration: 750, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+          this.tweens.add({ targets: [h, glow], y: wy - 5, duration: 750, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
         } else if (ch === 'K') {
-          const k = this.keysGroup.create(wx, wy, 'tiles', 27).setDisplaySize(38, 38);
+          const glow = this.add.image(wx, wy, 'fx_light').setDisplaySize(56, 56).setAlpha(0.35).setTint(0xfde047).setBlendMode(Phaser.BlendModes.ADD).setDepth(4);
+          const k = this.keysGroup.create(wx, wy, 'tiles', 27).setDisplaySize(38, 38).setDepth(6);
+          k.glow = glow;
           k.refreshBody();
-          this.tweens.add({ targets: k, y: wy - 7, duration: 720, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+          this.tweens.add({ targets: [k, glow], y: wy - 7, duration: 720, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
         } else if (ch === 'L') {
-          const lock = this.locksGroup.create(wx, wy, 'tiles', 28).setDisplaySize(TILE, TILE);
+          const lock = this.locksGroup.create(wx, wy, 'tiles', 28).setDisplaySize(TILE, TILE).setDepth(5);
           lock.refreshBody();
         } else if (ch === 'S') {
-          const sp = this.springsGroup.create(wx, wy + 4, 'tiles', 107).setDisplaySize(TILE * 0.9, TILE * 0.9);
+          const sp = this.springsGroup.create(wx, wy + 4, 'tiles', 107).setDisplaySize(TILE * 0.9, TILE * 0.9).setDepth(6);
           sp.refreshBody();
         } else if (ch === '^') {
-          const spike = this.spikesGroup.create(wx, wy + 14, 'tiles', 68).setDisplaySize(TILE * 0.9, TILE * 0.9);
+          const spike = this.spikesGroup.create(wx, wy + 14, 'tiles', 68).setDisplaySize(TILE * 0.9, TILE * 0.9).setDepth(6);
           spike.refreshBody();
           spike.body.setSize(TILE * 0.65, 22, true);
         }
       }
     });
 
-    // Goal Flag
+    // Decorative ground props (ferns, fences, cacti, signpost) behind characters
+    this.buildScenicProps(spawnTile);
+
+    // Goal Flag with warm beacon halo
+    this.add.image(goalPos.x, goalPos.y, 'fx_light').setDisplaySize(86, 86).setAlpha(0.32).setTint(0x4ade80).setBlendMode(Phaser.BlendModes.ADD).setDepth(4);
     this.goalFlag = this.physics.add
       .staticSprite(goalPos.x, goalPos.y, 'tiles', 111)
       .setDisplaySize(TILE, TILE)
+      .setDepth(6)
       .play('flag-wave');
     this.goalFlag.refreshBody();
 
@@ -143,19 +162,22 @@ export default class PlayScene extends Phaser.Scene {
       const ex = cfg.tx * TILE + TILE / 2;
       const ey = cfg.ty * TILE + TILE / 2;
       if (cfg.type === 'bat') {
-        const bat = this.enemies.create(ex, ey, 'chars', 24).setDisplaySize(44, 44).play('bat-fly');
+        const bat = this.enemies.create(ex, ey, 'chars', 24).setDisplaySize(44, 44).setDepth(15).play('bat-fly');
         bat.enemyCfg = { ...cfg, minYpx: cfg.minY * TILE + TILE / 2, maxYpx: cfg.maxY * TILE + TILE / 2, dir: 1 };
         bat.body.setSize(30, 26, true);
       } else {
         const anim = cfg.type === 'red' ? 'bot-red' : 'bot-blue';
-        const bot = this.enemies.create(ex, ey + 2, 'chars', 18).setDisplaySize(44, 44).play(anim);
+        const shadow = this.add.ellipse(ex, ey + 24, 28, 7, 0x0f172a, 0.28).setDepth(14);
+        const bot = this.enemies.create(ex, ey + 2, 'chars', 18).setDisplaySize(44, 44).setDepth(15).play(anim);
+        bot.shadow = shadow;
         bot.enemyCfg = { ...cfg, minXpx: cfg.minX * TILE + TILE / 2, maxXpx: cfg.maxX * TILE + TILE / 2, dir: 1 };
         bot.body.setSize(30, 32, true);
       }
     }
 
-    // Player Hero
+    // Player Hero + dynamic ground shadow
     this.lastSafePos = { ...spawnPos };
+    this.playerShadow = this.add.ellipse(spawnPos.x, spawnPos.y + 24, 30, 8, 0x0f172a, 0.3).setDepth(18);
     this.player = this.physics.add.sprite(spawnPos.x, spawnPos.y, 'chars', this.suit.frameStart).setDisplaySize(48, 48).setDepth(20);
     this.player.setCollideWorldBounds(true);
     this.player.body.setSize(16, 20).setOffset(4, 4);
@@ -167,6 +189,7 @@ export default class PlayScene extends Phaser.Scene {
 
     this.physics.add.overlap(this.player, this.coinsGroup, (_p, coin) => {
       coin.disableBody(true, true);
+      coin.glow?.setVisible(false);
       this.audio.playCoin();
       this.spawnBurst(coin.x, coin.y, 0xfacc15, 'fx_spark', 8);
       this.run = collectCoin(this.run);
@@ -175,15 +198,17 @@ export default class PlayScene extends Phaser.Scene {
 
     this.physics.add.overlap(this.player, this.gemsGroup, (_p, gem) => {
       gem.disableBody(true, true);
+      gem.glow?.setVisible(false);
       this.audio.playGem();
       this.spawnBurst(gem.x, gem.y, 0x38bdf8, 'fx_star', 12);
-      this.floatPopup(gem.x, gem.y, '+200 GEM!', '#7dd3fc');
+      this.floatPopup(gem.x, gem.y, '+200', '#7dd3fc');
       this.run = collectGem(this.run);
       this.emitHud();
     });
 
     this.physics.add.overlap(this.player, this.heartsGroup, (_p, heart) => {
       heart.disableBody(true, true);
+      heart.glow?.setVisible(false);
       this.audio.playKey();
       this.spawnBurst(heart.x, heart.y, 0xf43f5e, 'fx_star', 10);
       this.run = collectHeart(this.run);
@@ -192,9 +217,10 @@ export default class PlayScene extends Phaser.Scene {
 
     this.physics.add.overlap(this.player, this.keysGroup, (_p, key) => {
       key.disableBody(true, true);
+      key.glow?.setVisible(false);
       this.audio.playKey();
       this.spawnBurst(key.x, key.y, 0xfde047, 'fx_star', 14);
-      this.floatPopup(key.x, key.y, 'KEY FOUND!', '#fef08a');
+      this.floatPopup(key.x, key.y, 'KEY!', '#fef08a');
       this.run = collectKey(this.run);
       this.locksGroup.getChildren().forEach((lock) => {
         this.spawnBurst(lock.x, lock.y, 0xfde047, 'fx_spark', 10);
@@ -236,16 +262,108 @@ export default class PlayScene extends Phaser.Scene {
   }
 
   buildParallaxBackground(worldW, worldH) {
-    const colOffset = this.level.bgTheme === 'sunset' ? 4 : this.level.bgTheme === 'forest' ? 6 : 0;
+    const palettes = {
+      sky: { top: 0x60a5fa, bottom: 0xdff6fc, sun: 0xfef08a, colOffset: 0, mist: 0xbae6fd },
+      sunset: { top: 0xf97316, bottom: 0xfef3c7, sun: 0xfdba74, colOffset: 4, mist: 0xfde68a },
+      forest: { top: 0x10b981, bottom: 0xd1fae5, sun: 0xa7f3d0, colOffset: 6, mist: 0x6ee7b7 },
+    };
+    const pal = palettes[this.level.bgTheme] || palettes.sky;
+    const viewW = this.scale.width;
+    const viewH = this.scale.height;
+
+    const skyGrad = this.add.graphics().setScrollFactor(0).setDepth(-20);
+    skyGrad.fillGradientStyle(pal.top, pal.top, pal.bottom, pal.bottom, 1);
+    skyGrad.fillRect(0, 0, Math.max(viewW, 1920), Math.max(viewH, 1080));
+
+    // Distant solar glow
+    const sunX = 760;
+    const sunY = 120;
+    this.add.image(sunX, sunY, 'fx_light').setDisplaySize(290, 290).setAlpha(0.45).setTint(pal.sun).setBlendMode(Phaser.BlendModes.ADD).setScrollFactor(0.05).setDepth(-18);
+    this.add.circle(sunX, sunY, 38, pal.sun, 0.72).setScrollFactor(0.05).setDepth(-17);
+
+    // Drifting sky clouds
+    const cloudCount = Math.ceil(worldW / 320);
+    for (let i = 0; i < cloudCount; i += 1) {
+      const cx = 120 + i * 300;
+      const cy = 78 + (i % 3) * 44;
+      const c = this.add.container(cx, cy).setAlpha(0.68).setScrollFactor(0.18).setDepth(-14);
+      c.add([
+        this.add.image(-36, 0, 'tiles', 153).setDisplaySize(40, 40),
+        this.add.image(0, 0, 'tiles', 154).setDisplaySize(40, 40),
+        this.add.image(36, 0, 'tiles', 155).setDisplaySize(40, 40),
+      ]);
+      c.driftSpeed = 6 + (i % 3) * 3;
+      c.wrapWidth = worldW + 200;
+      this.bgClouds.push(c);
+    }
+
     const bgSize = 96;
     const cols = Math.ceil(worldW / bgSize) + 2;
     const baseY = worldH - bgSize * 2.2;
+    const floorFill = { sky: 0xbfe9f2, sunset: 0xd99b66, forest: 0x34a87b }[this.level.bgTheme] || 0xbfe9f2;
+    this.add.rectangle(worldW / 2, baseY + bgSize * 2.5 + 300, worldW + 400, 700, floorFill).setScrollFactor(0.35).setDepth(-11);
     for (let c = 0; c < cols; c += 1) {
-      const idx = colOffset + (c % 2);
+      const idx = pal.colOffset + (c % 2);
       this.add.image(c * bgSize + bgSize / 2, baseY, 'bg_tiles', idx).setDisplaySize(bgSize, bgSize).setScrollFactor(0.35).setDepth(-10);
       this.add.image(c * bgSize + bgSize / 2, baseY + bgSize, 'bg_tiles', 8 + idx).setDisplaySize(bgSize, bgSize).setScrollFactor(0.35).setDepth(-10);
       this.add.image(c * bgSize + bgSize / 2, baseY + bgSize * 2, 'bg_tiles', 16 + idx).setDisplaySize(bgSize, bgSize).setScrollFactor(0.35).setDepth(-10);
     }
+
+    // Subtle sunlit pollen motes drifting in the air
+    this.add.particles(worldW * 0.5, worldH * 0.45, 'fx_light', {
+      x: { min: -worldW * 0.5, max: worldW * 0.5 },
+      y: { min: -worldH * 0.4, max: worldH * 0.4 },
+      speedX: { min: -12, max: 18 },
+      speedY: { min: -10, max: 6 },
+      scale: { start: 0.035, end: 0 },
+      alpha: { start: 0.32, end: 0 },
+      lifespan: 4500,
+      frequency: 190,
+      tint: pal.mist,
+      blendMode: 'ADD',
+    }).setDepth(-2);
+  }
+
+  buildScenicProps(spawnTile) {
+    const isDesert = this.level.bgTheme === 'sunset';
+    const rows = this.level.rows;
+    for (let ty = 1; ty < rows.length - 1; ty += 1) {
+      for (let tx = 0; tx < rows[ty].length; tx += 1) {
+        if (rows[ty][tx] !== '.' || rows[ty + 1][tx] !== '#') continue;
+        const wx = tx * TILE + TILE / 2;
+        const wy = ty * TILE + TILE / 2 + 6;
+        if (tx === spawnTile.tx + 1 && ty === spawnTile.ty) {
+          this.add.image(wx, wy - 2, 'tiles', 88).setDisplaySize(TILE * 0.85, TILE * 0.85).setDepth(2);
+          continue;
+        }
+        const h = (tx * 17 + ty * 31) % 13;
+        let propFrame = null;
+        if (isDesert) {
+          if (h === 1 || h === 7) propFrame = 127;
+          else if (h === 4) propFrame = 106;
+        } else {
+          if (h === 1 || h === 6) propFrame = 124;
+          else if (h === 3 || h === 9) propFrame = 125;
+          else if (h === 5) propFrame = 105;
+          else if (h === 11) propFrame = 128;
+        }
+        if (propFrame !== null) {
+          this.add.image(wx, wy, 'tiles', propFrame).setDisplaySize(TILE * 0.82, TILE * 0.82).setDepth(2);
+        }
+      }
+    }
+  }
+
+  findFloorY(worldX, worldY) {
+    const tx = Math.floor(worldX / TILE);
+    const startTy = Math.max(0, Math.floor(worldY / TILE));
+    for (let ty = startTy; ty < this.level.rows.length; ty += 1) {
+      const ch = this.level.rows[ty]?.[tx];
+      if (ch === '#' || ch === 'D' || ch === '=' || ch === 'L') {
+        return ty * TILE;
+      }
+    }
+    return null;
   }
 
   bindBus() {
@@ -290,7 +408,7 @@ export default class PlayScene extends Phaser.Scene {
 
   handleLockedGate() {
     if (!this.run.hasKey) {
-      this.floatPopup(this.player.x, this.player.y - 24, 'FIND GOLD KEY!', '#fde047');
+      this.floatPopup(this.player.x, this.player.y - 24, 'LOCKED', '#fde047');
     }
   }
 
@@ -302,12 +420,13 @@ export default class PlayScene extends Phaser.Scene {
 
     if (isStomp) {
       enemy.disableBody(true, true);
+      enemy.shadow?.destroy();
       this.player.setVelocityY(-430);
       this.doubleJumpsLeft = 1;
       this.audio.playStomp();
       this.spawnBurst(enemy.x, enemy.y, 0xfbbf24, 'fx_star', 14);
       this.run = stompEnemy(this.run);
-      this.floatPopup(enemy.x, enemy.y, `+${150 * (this.run.combo - 1)} STOMP!`, '#fde047');
+      this.floatPopup(enemy.x, enemy.y, `+${150 * (this.run.combo - 1)}`, '#fde047');
       this.emitHud();
     } else {
       this.hurtPlayer();
@@ -404,6 +523,12 @@ export default class PlayScene extends Phaser.Scene {
     const dtSec = Math.min(delta, 40) / 1000;
     this.run = tickRunState(this.run, dtSec);
 
+    // Drift background clouds
+    for (const cloud of this.bgClouds) {
+      cloud.x += cloud.driftSpeed * dtSec;
+      if (cloud.x > cloud.wrapWidth) cloud.x = -120;
+    }
+
     // Invulnerability flicker
     this.player.setAlpha(time < this.invulnUntil && Math.floor(time / 85) % 2 === 0 ? 0.45 : 1);
 
@@ -425,6 +550,7 @@ export default class PlayScene extends Phaser.Scene {
           c.dir = 1;
           enemy.setFlipX(true);
         }
+        if (enemy.shadow) enemy.shadow.x = enemy.x;
       }
     }
 
@@ -483,13 +609,38 @@ export default class PlayScene extends Phaser.Scene {
       body.setGravityY(0);
     }
 
-    // Walk / Idle sprite animations
+    // Walk / Idle sprite animations + subtle footstep/landing dust
     if (!onFloor) {
       this.player.setFrame(this.suit.frameStart + 1);
     } else if (Math.abs(body.velocity.x) > 25) {
       this.player.play(`hero-walk-${this.suit.id}`, true);
+      if (time - this.lastStepDustAt > 210) {
+        this.lastStepDustAt = time;
+        this.spawnBurst(this.player.x - this.facing * 8, this.player.y + 20, 0xe2e8f0, 'fx_smoke', 2);
+      }
     } else {
       this.player.play(`hero-idle-${this.suit.id}`, true);
+    }
+
+    if (onFloor && !this.wasOnFloor) {
+      this.spawnBurst(this.player.x, this.player.y + 20, 0xe2e8f0, 'fx_smoke', 5);
+    }
+    this.wasOnFloor = onFloor;
+
+    // Ground drop-shadow projection under hero
+    if (this.playerShadow) {
+      const floorY = this.findFloorY(this.player.x, this.player.y);
+      if (floorY === null) {
+        this.playerShadow.setVisible(false);
+      } else {
+        const dist = Math.max(0, floorY - (this.player.y + 22));
+        const scale = Math.max(0.35, 1 - dist / 240);
+        this.playerShadow
+          .setVisible(true)
+          .setPosition(this.player.x, floorY + 2)
+          .setScale(scale, scale)
+          .setAlpha(0.32 * scale);
+      }
     }
 
     // Pit fall check

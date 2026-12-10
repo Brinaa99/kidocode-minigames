@@ -147,7 +147,7 @@ export class UiShell {
         <div class="top-bar">
           <div class="pill-badge">
             <img src="./assets/platformer/Tiles/tile_0151.png" class="px-ico" alt="" />
-            <span>3 STAGES &bull; KENNEY PIXEL PLATFORMER</span>
+            <span>3 STAGES</span>
           </div>
           <div class="bar-actions">
             <button type="button" class="ui-btn" data-act="mute">${muted ? 'Audio: Off' : 'Audio: On'}</button>
@@ -159,9 +159,7 @@ export class UiShell {
           <div class="hero-crest">
             <img src="${SUIT_ICON[suitId]}" class="px-hero" alt="Hero" />
           </div>
-          <p class="eyebrow">2D ACTION PLATFORMER</p>
           <h1>SKYHOP HEROES</h1>
-          <p class="subtitle">Run, double-jump, air-dash, bounce on springs, stomp bots, and capture every flag!</p>
 
           <div class="suit-picker" role="group" aria-label="Choose Hero Suit">
             ${HERO_SUITS.map(
@@ -173,7 +171,7 @@ export class UiShell {
           </div>
 
           <div class="menu-btns">
-            <button type="button" class="arcade-btn green" data-act="play">PLAY STAGE 01</button>
+            <button type="button" class="arcade-btn green" data-act="play">PLAY</button>
             <div class="btn-row">
               <button type="button" class="arcade-btn blue" data-act="stages">STAGE SELECT</button>
               <button type="button" class="arcade-btn amber" data-act="howto">HOW TO PLAY</button>
@@ -214,8 +212,7 @@ export class UiShell {
         </div>
 
         <div class="card stage-card">
-          <p class="eyebrow">SELECT ADVENTURE</p>
-          <h2>CHOOSE A STAGE</h2>
+          <h2>SELECT STAGE</h2>
           <div class="stage-grid">
             ${LEVELS.map((lvl) => {
               const unlocked = this.store.isUnlocked(lvl.id);
@@ -227,7 +224,7 @@ export class UiShell {
                     <div class="stars">${this.starsHtml(rec.stars || 0)}</div>
                   </div>
                   <h3>${lvl.name}</h3>
-                  <p>${lvl.subtitle}</p>
+                  ${lvl.subtitle ? `<p>${lvl.subtitle}</p>` : ''}
                   <div class="stage-foot">
                     <small>Best: ${rec.bestScore || 0}</small>
                     ${
@@ -300,7 +297,7 @@ export class UiShell {
 
         <div class="hud-bottom">
           <div class="controls-legend">
-            <kbd>A/D</kbd> Move &bull; <kbd>W/SPACE</kbd> Jump &amp; Double-Jump &bull; <kbd>SHIFT</kbd> Dash
+            <kbd>A/D</kbd> Move &bull; <kbd>SPACE</kbd> Jump &bull; <kbd>SHIFT</kbd> Dash
           </div>
           <div class="touch-pad">
             <div class="touch-left-right">
@@ -346,7 +343,6 @@ export class UiShell {
       modal.innerHTML = `
         <div class="card modal-card">
           <h2>PAUSED</h2>
-          <p class="subtitle">Take a breather before the next jump!</p>
           <div class="menu-btns">
             <button type="button" class="arcade-btn green" data-act="resume">RESUME</button>
             <button type="button" class="arcade-btn blue" data-act="retry">RESTART STAGE</button>
@@ -392,9 +388,8 @@ export class UiShell {
         const { level, run } = this.endData;
         modal.innerHTML = `
           <div class="card modal-card">
-            <p class="eyebrow">OUT OF HEARTS</p>
-            <h2>TRY AGAIN!</h2>
-            <p class="subtitle">Score: <b>${run.score}</b> &bull; Stomp bots from above and watch out for spikes!</p>
+            <h2>GAME OVER</h2>
+            <p class="subtitle">SCORE: <b>${run.score}</b></p>
             <div class="menu-btns">
               <button type="button" class="arcade-btn green" data-act="retry">RETRY STAGE 0${level.id}</button>
               <button type="button" class="arcade-btn amber" data-act="menu">MAIN MENU</button>
@@ -414,7 +409,6 @@ export class UiShell {
         <div class="card modal-card howto-modal">
           <div class="modal-head-row">
             <div>
-              <p class="eyebrow">TRAINING GUIDE</p>
               <h2>HOW TO PLAY</h2>
             </div>
             <button type="button" class="ui-btn sm" data-act="close">✕</button>
@@ -428,28 +422,28 @@ export class UiShell {
             <img src="./assets/platformer/Tiles/tile_0111.png" class="demo-flag" alt="" />
             <img src="${SUIT_ICON[suitId]}" class="demo-hero" alt="" />
             <div class="demo-captions">
-              <span class="p-step s1">1. SPRING LAUNCH</span>
-              <span class="p-step s2">2. STOMP BOT</span>
-              <span class="p-step s3">3. GRAB KEY &amp; FLAG</span>
+              <span class="p-step s1">SPRING</span>
+              <span class="p-step s2">STOMP</span>
+              <span class="p-step s3">KEY &amp; FLAG</span>
             </div>
           </div>
 
           <div class="howto-cols">
             <div>
-              <strong>Run &amp; Double Jump</strong>
-              <p>Use <kbd>A</kbd>/<kbd>D</kbd> or Arrows to run. Tap <kbd>W</kbd> or <kbd>SPACE</kbd> twice to double-jump over gaps!</p>
+              <strong>Move &amp; Jump</strong>
+              <p><kbd>A</kbd> <kbd>D</kbd> Run &bull; <kbd>SPACE</kbd> &times;2 Double Jump</p>
             </div>
             <div>
-              <strong>Air Dash &amp; Springs</strong>
-              <p>Press <kbd>SHIFT</kbd> (or <kbd>K</kbd>) to Dash mid-air, and hop on red Springs to bounce sky-high!</p>
+              <strong>Dash &amp; Bounce</strong>
+              <p><kbd>SHIFT</kbd> Air Dash &bull; Springs Boost</p>
             </div>
             <div>
-              <strong>Stomp &amp; Unlock</strong>
-              <p>Land on top of patrolling bots to defeat them. Collect Coins, Gems, and Gold Keys to unlock the Goal Flag!</p>
+              <strong>Unlock &amp; Goal</strong>
+              <p>Stomp Bots &bull; Grab Key &bull; Flag</p>
             </div>
           </div>
 
-          <button type="button" class="arcade-btn green" data-act="close">LET'S PLAY!</button>
+          <button type="button" class="arcade-btn green" data-act="close">PLAY</button>
         </div>
       `;
       const close = () => {
