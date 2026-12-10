@@ -33,7 +33,7 @@ jobs:
           for dir in */; do
             name="${dir%/}"
             case "$name" in
-              .git|.github|.agents|_site|circuit-breakers|echoes-of-the-deep|alchemists-workshop|shadow-blade-2d)
+              .git|.github|.agents|_site|circuit-breakers|echoes-of-the-deep|alchemists-workshop|shadow-blade-2d|wildwood)
                 continue
                 ;;
               *)
@@ -42,8 +42,8 @@ jobs:
             esac
           done
 
-          # Build and copy the 3 Vite + Phaser 3 games
-          for game in circuit-breakers echoes-of-the-deep shadow-blade-2d; do
+          # Build and copy the Vite + Phaser 3 / Three.js games
+          for game in circuit-breakers echoes-of-the-deep shadow-blade-2d wildwood; do
             pushd "$game"
             npm ci
             npm test
@@ -89,6 +89,10 @@ jobs:
                 <a class="card" href="./shadow-blade-2d/">
                   <b>Skyhop Heroes</b>
                   <span>2D arcade action platformer with coyote-time jumps, air dash &amp; 4 hero suits in Phaser 3.</span>
+                </a>
+                <a class="card" href="./wildwood/">
+                  <b>Project: Wildwood (3D)</b>
+                  <span>3D ecosystem restoration &amp; wildlife simulation in Three.js.</span>
                 </a>
               </div>
             </div>

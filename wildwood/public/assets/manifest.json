@@ -1,0 +1,17 @@
+{
+  "name": "Project Wildwood — The Forgotten Valley",
+  "packs": [
+    {
+      "name": "Kenney Nature Kit",
+      "source": "https://kenney.nl/assets/nature-kit",
+      "license": "CC0 1.0 Universal",
+      "folders": ["models/environment", "models/vegetation", "models/structures"]
+    },
+    {
+      "name": "Quaternius Ultimate Animated Animals & Modular Characters",
+      "source": "https://quaternius.com/",
+      "license": "CC0 1.0 Universal",
+      "folders": ["models/animals"]
+    }
+  ]
+}
