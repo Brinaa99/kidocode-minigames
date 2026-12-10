@@ -19,6 +19,7 @@ export class UiManager {
     this.muted = false;
     this.fullscreen = false;
     this.hudCache = {};
+    this.focusedMission = null;
   }
 
   setLoading(loaded, total) {
@@ -67,7 +68,7 @@ export class UiManager {
       if (zoneEl) zoneEl.textContent = zoneName;
     }
 
-    const obsText = `${eco.speciesObserved.length}/${SPECIES_CATALOG.length} Observed`;
+    const obsText = `${eco.speciesObserved.length}/${SPECIES_CATALOG.length}`;
     if (this.hudCache.obs !== obsText) {
       this.hudCache.obs = obsText;
       const obsEl = this.root.querySelector('#obs-count');
@@ -96,7 +97,7 @@ export class UiManager {
     }
 
     const { missions } = getMissionStatus(eco);
-    const mKey = missions.map((m) => `${m.done}:${m.detail}`).join('|');
+    const mKey = `${this.focusedMission || ''}|${missions.map((m) => `${m.done}:${m.detail}`).join('|')}`;
     if (this.hudCache.missions !== mKey) {
       this.hudCache.missions = mKey;
       const missionWrap = this.root.querySelector('#mission-list');
@@ -104,15 +105,22 @@ export class UiManager {
         missionWrap.innerHTML = missions
           .map(
             (m) => `
-            <div class="mission-item ${m.done ? 'done' : ''}">
-              <span class="m-dot">${m.done ? '✓' : ''}</span>
+            <button type="button" class="mission-item ${m.done ? 'done' : ''} ${this.focusedMission === m.id ? 'focused' : ''}" data-mission="${m.id}" title="Track this objective">
+              <span class="m-dot">${m.done ? '✓' : '▸'}</span>
               <div>
                 <b>${m.title}</b>
                 <small>${m.detail}</small>
               </div>
-            </div>`
+            </button>`
           )
           .join('');
+        missionWrap.querySelectorAll('[data-mission]').forEach((btn) => {
+          btn.onclick = () => {
+            this.focusedMission = this.focusedMission === btn.dataset.mission ? null : btn.dataset.mission;
+            this.cb.onFocusMission?.(this.focusedMission);
+            this.patchHud();
+          };
+        });
       }
     }
 
@@ -122,12 +130,15 @@ export class UiManager {
       const invWrap = this.root.querySelector('#inv-counts');
       if (invWrap) {
         invWrap.innerHTML = `
-          <span class="inv-chip">Seeds: <b>${eco.inventory.treeSeeds}</b></span>
-          <span class="inv-chip">Bulbs: <b>${eco.inventory.flowerBulbs}</b></span>
-          <span class="inv-chip">Compost: <b>${eco.inventory.compost}</b></span>
-          <span class="inv-chip">Bio-Filters: <b>${eco.inventory.bioFilters}</b></span>
-          ${eco.inventory.invasiveSamples > 0 ? `<span class="inv-chip">Invasive Sample: <b>${eco.inventory.invasiveSamples}</b></span>` : ''}
+          <span class="inv-chip">Seeds <b>${eco.inventory.treeSeeds}</b></span>
+          <span class="inv-chip">Bulbs <b>${eco.inventory.flowerBulbs}</b></span>
+          <span class="inv-chip">Compost <b>${eco.inventory.compost}</b></span>
+          <span class="inv-chip">Filters <b>${eco.inventory.bioFilters}</b></span>
         `;
+      }
+      const weedBtn = this.root.querySelector('[data-plant="invasive_vine"]');
+      if (weedBtn) {
+        weedBtn.style.display = eco.inventory.invasiveSamples > 0 ? '' : 'none';
       }
     }
 
@@ -199,28 +210,25 @@ export class UiManager {
       this.root.innerHTML = `
         <div class="menu-screen">
           <div class="menu-top">
-            <div class="brand-pill">PROJECT WILDWOOD &bull; PHASE 1</div>
+            <div class="brand-pill">WILDWOOD</div>
             <div class="top-actions">
               <button type="button" class="ww-btn" data-act="mute">${this.muted ? 'Sound: Off' : 'Sound: On'}</button>
-              <button type="button" class="ww-btn" data-act="fs">${this.fullscreen ? 'Exit Fullscreen' : 'Fullscreen'}</button>
+              <button type="button" class="ww-btn" data-act="fs">${this.fullscreen ? 'Exit' : 'Fullscreen'}</button>
             </div>
           </div>
 
           <div class="ww-card menu-hero">
-            <p class="eyebrow">ECOSYSTEM RESTORATION SIMULATION</p>
-            <h1>WILDWOOD<br/>FORGOTTEN VALLEY</h1>
-            <p class="lead">Step into the valley as its new caretaker. Clear Silver Creek, remove invasive weeds, plant native trees and meadow flora, and watch wildlife return across a living food web.</p>
-            <div class="menu-actions">
-              <button type="button" class="ww-btn primary lg" data-act="start">Begin Restoration</button>
+            <p class="eyebrow">FORGOTTEN VALLEY</p>
+            <h1>WILDWOOD</h1>
+            <div class="menu-actions" style="margin-top:14px;">
+              <button type="button" class="ww-btn primary lg" data-act="start">Play</button>
               <button type="button" class="ww-btn lg" data-act="journal">Field Guide</button>
             </div>
             <div class="menu-controls-hint">
               <span><kbd>WASD</kbd> Move</span>
-              <span><kbd>Shift</kbd> Sprint</span>
-              <span><kbd>Space</kbd> Hop</span>
-              <span><kbd>Mouse Drag</kbd> Orbit</span>
-              <span><kbd>E</kbd> Restore / Collect</span>
-              <span><kbd>F</kbd> Observe Wildlife</span>
+              <span><kbd>Drag</kbd> Camera</span>
+              <span><kbd>E</kbd> Act</span>
+              <span><kbd>F</kbd> Observe</span>
             </div>
           </div>
 
@@ -242,15 +250,15 @@ export class UiManager {
           <section class="ww-card eco-panel" aria-label="Ecosystem Status Panel">
             <div class="zone-header">
               <strong id="zone-name">Forgotten Valley</strong>
-              <span id="obs-count">0/${SPECIES_CATALOG.length} Observed</span>
+              <span id="obs-count">0/${SPECIES_CATALOG.length}</span>
             </div>
             <div id="eco-bars">
               ${[
-                ['water', 'Water Quality'],
-                ['soil', 'Soil Health'],
-                ['veg', 'Vegetation Cover'],
-                ['hab', 'Habitat Quality'],
-                ['bio', 'Biodiversity'],
+                ['water', 'Water'],
+                ['soil', 'Soil'],
+                ['veg', 'Flora'],
+                ['hab', 'Home'],
+                ['bio', 'Life'],
               ]
                 .map(
                   ([k, label]) => `
@@ -265,13 +273,13 @@ export class UiManager {
 
           <div class="hud-right-col">
             <div class="hud-toolbar">
-              <button type="button" class="ww-btn" data-act="journal">Journal (J)</button>
-              <button type="button" class="ww-btn" data-act="mute">${this.muted ? 'Sound Off' : 'Sound On'}</button>
-              <button type="button" class="ww-btn" data-act="fs">${this.fullscreen ? 'Exit' : 'Fullscreen'}</button>
+              <button type="button" class="ww-btn" data-act="journal">Guide</button>
+              <button type="button" class="ww-btn" data-act="mute">${this.muted ? 'Muted' : 'Sound'}</button>
+              <button type="button" class="ww-btn" data-act="fs">${this.fullscreen ? 'Exit' : 'Full'}</button>
               <button type="button" class="ww-btn" data-act="pause">Pause</button>
             </div>
-            <section class="ww-card mission-panel" aria-label="Restoration Objectives">
-              <div class="panel-title">RESTORATION OBJECTIVES</div>
+            <section class="ww-card mission-panel" aria-label="Goals">
+              <div class="panel-title">GOALS</div>
               <div id="mission-list"></div>
             </section>
           </div>
@@ -284,8 +292,8 @@ export class UiManager {
               ${NATIVE_PLANTS.map(
                 (p, idx) => `
                 <button type="button" class="plant-slot ${p.kind === 'invasive' ? 'invasive' : ''}" data-plant="${p.id}" title="${p.description}">
-                  <b>[${idx + 1}] ${p.name}</b>
-                  <small>${Object.entries(p.cost).map(([k, v]) => `${v} ${k.replace('treeSeeds', 'Seed').replace('flowerBulbs', 'Bulb').replace('compost', 'Compost').replace('invasiveSamples', 'Invasive')}`).join(' + ')}</small>
+                  <b>${idx + 1}. ${p.name}</b>
+                  <small>${Object.entries(p.cost).map(([k, v]) => `${v} ${k.replace('treeSeeds', 'Seed').replace('flowerBulbs', 'Bulb').replace('compost', 'Compost').replace('invasiveSamples', 'Weed')}`).join(' + ')}</small>
                 </button>`
               ).join('')}
             </div>

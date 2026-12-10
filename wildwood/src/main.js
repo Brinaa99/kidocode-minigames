@@ -39,6 +39,8 @@ let isPlaying = false;
 let isPaused = false;
 let nearestNode = null;
 let nearestAnimal = null;
+let focusedMissionId = null;
+let compassArrow = null;
 
 const ui = new UiManager(uiRoot, {
   onStartPlay: () => {
@@ -73,6 +75,9 @@ const ui = new UiManager(uiRoot, {
   onInteract: () => performPrimaryInteract(),
   onAltInteract: () => performAltInteract(),
   onObserve: () => performObserve(),
+  onFocusMission: (mId) => {
+    focusedMissionId = mId;
+  },
   onTouchMove: (x, y) => {
     if (player) player.touchMove = { x, y };
   },
@@ -297,6 +302,13 @@ async function bootstrap() {
   wildlife = new WildlifeManager(setup.scene, assets);
   camCtrl = new CameraController(setup.camera, canvas);
 
+  // 3D directional compass arrow gliding in front of Caretaker toward the next objective
+  const arrowGeo = new THREE.ConeGeometry(0.28, 0.72, 4);
+  arrowGeo.rotateX(Math.PI / 2);
+  const arrowMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.88 });
+  compassArrow = new THREE.Mesh(arrowGeo, arrowMat);
+  setup.scene.add(compassArrow);
+
   Object.assign(window, {
     renderer: setup.renderer,
     scene: setup.scene,
@@ -324,6 +336,7 @@ async function bootstrap() {
       const ang = elapsed * 0.12;
       setup.camera.position.set(Math.cos(ang) * 24, 11.5, Math.sin(ang) * 24);
       setup.camera.lookAt(-2, 1.2, 2);
+      valley.updateBeacons(null, eco);
       valley.update(elapsed, dt, eco);
       wildlife.update(dt, performance.now(), eco, player.getPosition(), false);
       setup.renderer.render(setup.scene, setup.camera);
@@ -355,6 +368,39 @@ async function bootstrap() {
     }
     nearestNode = bestNode;
     nearestAnimal = wildlife.getNearestObservable(pPos, 7.5);
+
+    // Aim 3D compass arrow toward the nearest unfinished objective target
+    if (compassArrow) {
+      const { missions } = getMissionStatus(eco);
+      const activeMissionId =
+        (focusedMissionId && !missions.find((m) => m.id === focusedMissionId)?.done ? focusedMissionId : null) ||
+        missions.find((m) => !m.done)?.id ||
+        null;
+      valley.updateBeacons(activeMissionId, eco);
+      let guideTarget = null;
+      let guideDist = Infinity;
+      if (activeMissionId) {
+        for (const node of valley.interactables) {
+          if (!node.active || node.missionId !== activeMissionId) continue;
+          if (node.kind === 'plot' && eco.plantedPlots.some((p) => p.id === node.id)) continue;
+          const d = Math.hypot(node.x - pPos.x, node.z - pPos.z);
+          if (d < guideDist) {
+            guideDist = d;
+            guideTarget = node;
+          }
+        }
+      }
+      if (guideTarget && guideDist > 2.2) {
+        const angle = Math.atan2(guideTarget.x - pPos.x, guideTarget.z - pPos.z);
+        compassArrow.visible = true;
+        compassArrow.position.set(pPos.x + Math.sin(angle) * 1.45, pPos.y + 0.45 + Math.sin(elapsed * 4) * 0.08, pPos.z + Math.cos(angle) * 1.45);
+        compassArrow.rotation.y = angle;
+        const colors = { water: 0x38bdf8, vegetation: 0x4ade80, habitat: 0xf97316 };
+        compassArrow.material.color.setHex(colors[activeMissionId] || 0xfacc15);
+      } else {
+        compassArrow.visible = false;
+      }
+    }
 
     ui.updateLive(eco, buildPrompt(), pPos);
     setup.renderer.render(setup.scene, setup.camera);

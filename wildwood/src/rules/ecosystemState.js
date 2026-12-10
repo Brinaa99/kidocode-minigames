@@ -1,47 +1,47 @@
 export const NATIVE_PLANTS = [
   {
     id: 'pine',
-    name: 'Alpine Pine',
+    name: 'Pine',
     kind: 'native_tree',
     cost: { treeSeeds: 1 },
     soilGain: 6,
     vegGain: 10,
     bioGain: 7,
     modelKey: 'tree_pine',
-    description: 'Deep-rooted evergreen that stabilizes valley slopes and shelters birds and wolves.',
+    description: 'Evergreen canopy tree',
   },
   {
     id: 'oak',
-    name: 'Valley Oak',
+    name: 'Oak',
     kind: 'native_tree',
     cost: { treeSeeds: 1, compost: 1 },
     soilGain: 9,
     vegGain: 12,
     bioGain: 10,
     modelKey: 'tree_oak',
-    description: 'Broadleaf keystone tree producing acorns for deer and rich leaf litter for soil.',
+    description: 'Acorns & rich soil',
   },
   {
     id: 'wildflower',
-    name: 'Meadow Wildflowers',
+    name: 'Flowers',
     kind: 'native_flora',
     cost: { flowerBulbs: 1 },
     soilGain: 5,
     vegGain: 7,
     bioGain: 8,
     modelKey: 'flower_patch',
-    description: 'Pollinator-friendly native blooms that attract insects, birds, and foraging foxes.',
+    description: 'Attracts pollinators & foxes',
   },
   {
     id: 'invasive_vine',
-    name: 'Invasive Thorn-Bramble',
+    name: 'Weed',
     kind: 'invasive',
     cost: { invasiveSamples: 1 },
     soilGain: -8,
     vegGain: -4,
     bioGain: -14,
     modelKey: 'invasive_bramble',
-    description: 'Fast-spreading non-native weed that crowds out meadow flowers and degrades soil.',
+    description: 'Invasive species (harms balance)',
   },
 ];
 
@@ -49,38 +49,38 @@ export const SPECIES_CATALOG = [
   {
     id: 'deer',
     name: 'Woodland Doe',
-    role: 'Primary Consumer (Herbivore)',
-    foodChain: 'Meadow Grasses & Oak Acorns -> Woodland Deer -> Timber Wolf',
+    role: 'Herbivore',
+    foodChain: 'Flora → Doe → Wolf',
     modelKey: 'deer',
     requirements: { minWater: 60, minVeg: 48, minHabitat: 45 },
-    notes: 'Returns to graze along Silver Creek once clean water and young native flora recover.',
+    notes: 'Grazes creek meadows once water & flora recover.',
   },
   {
     id: 'stag',
     name: 'Valley Stag',
-    role: 'Primary Consumer (Keystone Browser)',
-    foodChain: 'Young Shoots & Clover -> Valley Stag -> Forest Predators',
+    role: 'Herbivore',
+    foodChain: 'Shoots → Stag → Wolf',
     modelKey: 'stag',
     requirements: { minWater: 70, minVeg: 58, minHabitat: 55 },
-    notes: 'Balances meadow shrub growth and disperses native seeds across restored clearings.',
+    notes: 'Thrives in lush restored clearings.',
   },
   {
     id: 'fox',
     name: 'Red Fox',
-    role: 'Secondary Consumer (Omnivore)',
-    foodChain: 'Berries, Insects & Rodents -> Red Fox -> Apex Predators',
+    role: 'Omnivore',
+    foodChain: 'Berries & Bugs → Fox',
     modelKey: 'fox',
     requirements: { minWater: 50, minSoil: 55, minHabitat: 62 },
-    notes: 'Den-dwelling caretaker of meadow health; relies on restored sheltered hollows.',
+    notes: 'Nests in restored Mossy Hollow dens.',
   },
   {
     id: 'wolf',
     name: 'Timber Wolf',
-    role: 'Apex Predator (Trophic Regulator)',
-    foodChain: 'Woodland Deer & Stag -> Timber Wolf (keeps vegetation from overgrazing)',
+    role: 'Apex Predator',
+    foodChain: 'Deer → Wolf',
     modelKey: 'wolf',
     requirements: { minWater: 75, minBio: 72, minHabitat: 72 },
-    notes: 'Appears only when the full Forgotten Valley food web is healthy and interconnected.',
+    notes: 'Returns when the full food web is healthy.',
   },
 ];
 
@@ -116,7 +116,7 @@ export function createInitialEcosystem() {
     invasiveLoad: 24,
     elapsedSeconds: 0,
     completedNotified: false,
-    lastEvent: 'Explore The Forgotten Valley and inspect the Observation Station.',
+    lastEvent: 'Follow the arrow to Silver Creek',
   });
 }
 
@@ -177,7 +177,7 @@ export function collectResource(state, resourceKey, amount = 1, label = resource
       ...state.inventory,
       [resourceKey]: (state.inventory[resourceKey] || 0) + amount,
     },
-    lastEvent: `Collected +${amount} ${label}.`,
+    lastEvent: `+${amount} ${label}`,
   };
   return recomputeIndicators(next);
 }
@@ -191,7 +191,7 @@ export function clearRiverDebris(state) {
       ...state.inventory,
       compost: state.inventory.compost + 1,
     },
-    lastEvent: 'Cleared river silt & debris (+1 Compost). Water flow is improving!',
+    lastEvent: 'Creek cleared! +1 Compost',
   };
   return recomputeIndicators(next);
 }
@@ -199,7 +199,7 @@ export function clearRiverDebris(state) {
 export function applyWaterFilter(state) {
   if (state.waterFiltered) return state;
   if ((state.inventory.bioFilters || 0) < 1) {
-    return { ...state, lastEvent: 'Need 1 Bio-Filter from the riverside supply crate.' };
+    return { ...state, lastEvent: 'Need 1 Filter' };
   }
   const next = {
     ...state,
@@ -208,7 +208,7 @@ export function applyWaterFilter(state) {
       ...state.inventory,
       bioFilters: state.inventory.bioFilters - 1,
     },
-    lastEvent: 'Installed reed bio-filter! Silver Creek water is now crystal clear.',
+    lastEvent: 'Silver Creek filtered!',
   };
   return recomputeIndicators(next);
 }
@@ -223,7 +223,7 @@ export function clearInvasivePatch(state) {
       treeSeeds: state.inventory.treeSeeds + 1,
       flowerBulbs: state.inventory.flowerBulbs + 1,
     },
-    lastEvent: 'Uprooted invasive bramble (+1 Tree Seed, +1 Flower Bulb).',
+    lastEvent: 'Weed cleared! +1 Seed & Bulb',
   };
   return recomputeIndicators(next);
 }
@@ -233,11 +233,11 @@ export function plantOnPlot(state, plotId, plantId) {
   if (!plant) return { state, ok: false, reason: 'Unknown species' };
 
   const existing = state.plantedPlots.find((p) => p.id === plotId);
-  if (existing) return { state, ok: false, reason: 'Plot already planted' };
+  if (existing) return { state, ok: false, reason: 'Already planted' };
 
   for (const [k, need] of Object.entries(plant.cost)) {
     if ((state.inventory[k] || 0) < need) {
-      return { state, ok: false, reason: `Missing required ${k}` };
+      return { state, ok: false, reason: 'Not enough supplies' };
     }
   }
 
@@ -252,8 +252,8 @@ export function plantOnPlot(state, plotId, plantId) {
     plantedPlots: [...state.plantedPlots, { id: plotId, plantId: plant.id, kind: plant.kind }],
     lastEvent:
       plant.kind === 'invasive'
-        ? `Warning: ${plant.name} is invasive and harmed ecosystem balance! Clear it to recover.`
-        : `Planted ${plant.name} — biodiversity and habitat cover increased!`,
+        ? 'Invasive weed harmed balance!'
+        : `Planted ${plant.name}!`,
   };
   return { state: recomputeIndicators(next), ok: true };
 }
@@ -264,10 +264,7 @@ export function removePlantedPlot(state, plotId) {
   const next = {
     ...state,
     plantedPlots: state.plantedPlots.filter((p) => p.id !== plotId),
-    lastEvent:
-      target.kind === 'invasive'
-        ? 'Removed invasive bramble plot! Native balance restored.'
-        : 'Removed healthy native plant — biodiversity dropped!',
+    lastEvent: target.kind === 'invasive' ? 'Invasive removed!' : 'Native plant removed (-Bio)',
   };
   return recomputeIndicators(next);
 }
@@ -275,7 +272,7 @@ export function removePlantedPlot(state, plotId) {
 export function buildHabitatShelter(state) {
   if (state.habitatSheltersBuilt >= state.habitatSheltersTotal) return state;
   if ((state.inventory.compost || 0) < 1) {
-    return { ...state, lastEvent: 'Need 1 Rich Compost to restore this wildlife den.' };
+    return { ...state, lastEvent: 'Need 1 Compost' };
   }
   const next = {
     ...state,
@@ -284,7 +281,7 @@ export function buildHabitatShelter(state) {
       ...state.inventory,
       compost: state.inventory.compost - 1,
     },
-    lastEvent: 'Restored mossy wildlife shelter & foraging log!',
+    lastEvent: 'Wildlife den restored!',
   };
   return recomputeIndicators(next);
 }
@@ -295,7 +292,7 @@ export function observeSpecies(state, speciesId) {
   const next = {
     ...state,
     speciesObserved: [...state.speciesObserved, speciesId],
-    lastEvent: sp ? `Journal Updated: Observed ${sp.name} (${sp.role})!` : 'Journal Updated!',
+    lastEvent: sp ? `Observed ${sp.name}!` : 'Observed!',
   };
   return next;
 }
@@ -325,22 +322,22 @@ export function getMissionStatus(state) {
   const missions = [
     {
       id: 'water',
-      title: 'Restore Silver Creek',
-      detail: `Clear river debris (${state.waterDebrisCleared}/${state.waterDebrisTotal}) & install bio-filter`,
+      title: 'Clean Creek',
+      detail: `Debris ${state.waterDebrisCleared}/${state.waterDebrisTotal} · Filter ${state.waterFiltered ? 1 : 0}/1`,
       progress: Math.min(1, (state.waterDebrisCleared + (state.waterFiltered ? 1 : 0)) / (state.waterDebrisTotal + 1)),
       done: waterDone,
     },
     {
       id: 'vegetation',
-      title: 'Replant Native Flora',
-      detail: `Plant 4 native trees or wildflowers (${Math.min(4, nativeCount)}/4)${hasInvasivePlant ? ' · Remove invasive!' : ''}`,
+      title: 'Plant Flora',
+      detail: `${Math.min(4, nativeCount)}/4 Native${hasInvasivePlant ? ' · Clear weed!' : ''}`,
       progress: Math.min(1, nativeCount / 4),
       done: vegDone,
     },
     {
       id: 'habitat',
-      title: 'Rebuild Mossy Hollow',
-      detail: `Restore shelters (${state.habitatSheltersBuilt}/${state.habitatSheltersTotal}) & clear brambles (${Math.min(3, state.invasivesCleared)}/3)`,
+      title: 'Rebuild Dens',
+      detail: `Dens ${state.habitatSheltersBuilt}/${state.habitatSheltersTotal} · Weeds ${Math.min(3, state.invasivesCleared)}/3`,
       progress: Math.min(1, (state.habitatSheltersBuilt + Math.min(3, state.invasivesCleared)) / 5),
       done: habitatDone,
     },

@@ -225,8 +225,8 @@ kbd {
 }
 
 .eco-panel {
-  width: min(275px, 44vw);
-  padding: 12px 14px;
+  width: min(210px, 44vw);
+  padding: 10px 12px;
 }
 
 .zone-header {
@@ -290,8 +290,8 @@ kbd {
 }
 
 .mission-panel {
-  width: min(300px, 44vw);
-  padding: 11px 13px;
+  width: min(230px, 44vw);
+  padding: 10px 12px;
 }
 
 .panel-title {
@@ -303,11 +303,24 @@ kbd {
 }
 
 .mission-item {
+  width: 100%;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 4px 5px;
+  text-align: left;
+  cursor: pointer;
   display: flex;
   gap: 8px;
   align-items: flex-start;
-  margin-bottom: 8px;
+  margin-bottom: 4px;
   font-size: 12px;
+}
+
+.mission-item:hover,
+.mission-item.focused {
+  background: rgba(56, 189, 248, 0.12);
+  border-color: rgba(56, 189, 248, 0.45);
 }
 
 .mission-item:last-child {

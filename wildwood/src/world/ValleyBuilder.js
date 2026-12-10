@@ -36,6 +36,27 @@ export class ValleyBuilder {
     return desiredHeight / entry.size.y;
   }
 
+  targetMaxScale(key, maxSize) {
+    const entry = this.assets.cache.get(key);
+    if (!entry) return 1;
+    const m = Math.max(entry.size.x || 0, entry.size.y || 0, entry.size.z || 0);
+    return m > 0 ? maxSize / m : 1;
+  }
+
+  createBeacon(color, height = 7.5) {
+    const geo = new THREE.CylinderGeometry(0.14, 0.42, height, 12, 1, true);
+    geo.translate(0, height / 2, 0);
+    const mat = new THREE.MeshBasicMaterial({
+      color,
+      transparent: true,
+      opacity: 0.24,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    return new THREE.Mesh(geo, mat);
+  }
+
   build() {
     this.buildTerrain();
     this.buildRiverWater();
@@ -307,19 +328,22 @@ export class ValleyBuilder {
 
       const ring = this.createPromptRing(0xf59e0b, 1.5);
       ring.position.y = 0.14;
-      group.add(ring);
+      const beacon = this.createBeacon(0x38bdf8, 8.5);
+      group.add(ring, beacon);
       this.scene.add(group);
 
       this.interactables.push({
         id: spot.id,
         kind: 'debris',
+        missionId: 'water',
         x,
         z: spot.z,
         radius: 3.1,
         mesh: group,
         ring,
+        beacon,
         active: true,
-        actionLabel: 'Clear River Silt & Debris',
+        actionLabel: 'Clear Silt',
       });
     });
 
@@ -330,22 +354,25 @@ export class ValleyBuilder {
       const group = new THREE.Group();
       group.position.set(fx, terrainHeightAt(fx, fz), fz);
 
-      const marker = this.assets.spawnStatic('rock_flat', { scale: this.targetScale('rock_flat', 0.45) });
+      const marker = this.assets.spawnStatic('rock_flat', { scale: this.targetMaxScale('rock_flat', 1.1) });
       const ring = this.createPromptRing(0x38bdf8, 1.45);
       ring.position.y = 0.12;
-      group.add(marker, ring);
+      const beacon = this.createBeacon(0x38bdf8, 8.5);
+      group.add(marker, ring, beacon);
       this.scene.add(group);
 
       this.interactables.push({
         id: RIVER_FILTER_SPOT.id,
         kind: 'filter',
+        missionId: 'water',
         x: fx,
         z: fz,
         radius: 2.9,
         mesh: group,
         ring,
+        beacon,
         active: true,
-        actionLabel: 'Install Reed Bio-Filter',
+        actionLabel: 'Install Filter',
       });
     }
 
@@ -358,19 +385,22 @@ export class ValleyBuilder {
       thorn.position.set(0.45, 0, -0.35);
       const ring = this.createPromptRing(0xd946ef, 1.35);
       ring.position.y = 0.08;
-      group.add(bramble, thorn, ring);
+      const beacon = this.createBeacon(0xd946ef, 7.5);
+      group.add(bramble, thorn, ring, beacon);
       this.scene.add(group);
 
       this.interactables.push({
         id: inv.id,
         kind: 'invasive',
+        missionId: 'habitat',
         x: inv.x,
         z: inv.z,
         radius: 2.6,
         mesh: group,
         ring,
+        beacon,
         active: true,
-        actionLabel: 'Uproot Invasive Bramble',
+        actionLabel: 'Pull Weed',
       });
     }
 
@@ -381,19 +411,22 @@ export class ValleyBuilder {
       const stump = this.assets.spawnStatic('stump_old', { scale: this.targetScale('stump_old', 1.15), tint: 0x665e57 });
       const ring = this.createPromptRing(0xf97316, 1.65);
       ring.position.y = 0.08;
-      group.add(stump, ring);
+      const beacon = this.createBeacon(0xf97316, 8.5);
+      group.add(stump, ring, beacon);
       this.scene.add(group);
 
       this.interactables.push({
         id: sh.id,
         kind: 'shelter',
+        missionId: 'habitat',
         x: sh.x,
         z: sh.z,
         radius: 2.9,
         mesh: group,
         ring,
+        beacon,
         active: true,
-        actionLabel: 'Restore Wildlife Den',
+        actionLabel: 'Rebuild Den',
       });
     }
 
@@ -409,20 +442,23 @@ export class ValleyBuilder {
 
       const ring = this.createPromptRing(0x4ade80, 1.45);
       ring.position.y = 0.09;
-      group.add(soil, ring);
+      const beacon = this.createBeacon(0x4ade80, 7.0);
+      group.add(soil, ring, beacon);
       this.scene.add(group);
 
       this.interactables.push({
         id: plot.id,
         kind: 'plot',
+        missionId: 'vegetation',
         zone: plot.zone,
         x: plot.x,
         z: plot.z,
         radius: 2.5,
         mesh: group,
         ring,
+        beacon,
         active: true,
-        actionLabel: 'Plant Selected Flora',
+        actionLabel: 'Plant',
       });
     }
 
@@ -439,7 +475,7 @@ export class ValleyBuilder {
       group.position.set(res.x, baseY, res.z);
 
       const key = modelForType[res.type] || 'crate';
-      const itemMesh = this.assets.spawnStatic(key, { scale: this.targetScale(key, 0.68) });
+      const itemMesh = this.assets.spawnStatic(key, { scale: this.targetMaxScale(key, 0.72) });
       itemMesh.position.y = 0.35;
 
       const ring = this.createPromptRing(0xfacc15, 1.05);
@@ -460,7 +496,7 @@ export class ValleyBuilder {
         mesh: group,
         ring,
         active: true,
-        actionLabel: `Collect ${res.label}`,
+        actionLabel: 'Collect',
       });
     }
   }
@@ -511,6 +547,7 @@ export class ValleyBuilder {
     holder.scale.setScalar(0.05);
     holder.userData.growTarget = 1;
     plot.mesh.add(holder);
+    if (plot.beacon) plot.beacon.visible = false;
     this.plantedVisuals.set(plotId, holder);
   }
 
@@ -519,15 +556,18 @@ export class ValleyBuilder {
     if (old && old.parent) {
       old.parent.remove(old);
     }
+    const plot = this.interactables.find((i) => i.id === plotId);
+    if (plot?.beacon) plot.beacon.visible = true;
     this.plantedVisuals.delete(plotId);
   }
 
   activateFilterVisual(spot) {
     const reeds = this.assets.spawnStatic('lily_large', { scale: 2.0 });
-    const pot = this.assets.spawnStatic('crate', { scale: this.targetScale('crate', 1.0), tint: 0x38bdf8 });
+    const pot = this.assets.spawnStatic('crate', { scale: this.targetMaxScale('crate', 0.72), tint: 0x38bdf8 });
     reeds.position.set(1.4, -0.45, 0);
     spot.mesh.add(pot, reeds);
     spot.ring.visible = false;
+    if (spot.beacon) spot.beacon.visible = false;
     spot.active = false;
   }
 
@@ -542,6 +582,19 @@ export class ValleyBuilder {
     mush.position.set(-0.7, 0, -0.8);
     spot.mesh.add(stack, bush, fl, mush);
     spot.active = false;
+  }
+
+  updateBeacons(activeMissionId, ecoState) {
+    for (const node of this.interactables) {
+      if (!node.beacon) continue;
+      if (!activeMissionId || !node.active || node.missionId !== activeMissionId) {
+        node.beacon.visible = false;
+      } else if (node.kind === 'plot' && ecoState.plantedPlots.some((p) => p.id === node.id)) {
+        node.beacon.visible = false;
+      } else {
+        node.beacon.visible = true;
+      }
+    }
   }
 
   update(time, dt, ecoState) {
