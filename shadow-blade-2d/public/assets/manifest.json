@@ -1,0 +1,44 @@
+{
+  "game": "Skyhop Heroes (Shadow Blade 2D)",
+  "engine": "Phaser 3.90",
+  "sources": [
+    {
+      "name": "Pixel Platformer (1.2)",
+      "author": "Kenney (Kenney.nl)",
+      "license": "CC0 1.0",
+      "path": "assets/platformer/License.txt"
+    },
+    {
+      "name": "Particle Pack (1.1)",
+      "author": "Kenney (Kenney.nl)",
+      "license": "CC0 1.0",
+      "path": "assets/effects/License.txt"
+    }
+  ],
+  "spritesheets": [
+    {
+      "key": "tiles",
+      "path": "assets/platformer/Tilemap/tilemap_packed.png",
+      "frameWidth": 18,
+      "frameHeight": 18,
+      "columns": 20,
+      "rows": 9
+    },
+    {
+      "key": "chars",
+      "path": "assets/platformer/Tilemap/tilemap-characters_packed.png",
+      "frameWidth": 24,
+      "frameHeight": 24,
+      "columns": 9,
+      "rows": 3
+    },
+    {
+      "key": "bg_tiles",
+      "path": "assets/platformer/Tilemap/tilemap-backgrounds_packed.png",
+      "frameWidth": 24,
+      "frameHeight": 24,
+      "columns": 8,
+      "rows": 3
+    }
+  ]
+}

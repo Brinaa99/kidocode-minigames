@@ -33,7 +33,7 @@ jobs:
           for dir in */; do
             name="${dir%/}"
             case "$name" in
-              .git|.github|.agents|_site|circuit-breakers|echoes-of-the-deep|alchemists-workshop)
+              .git|.github|.agents|_site|circuit-breakers|echoes-of-the-deep|alchemists-workshop|shadow-blade-2d)
                 continue
                 ;;
               *)
@@ -43,7 +43,7 @@ jobs:
           done
 
           # Build and copy the 3 Vite + Phaser 3 games
-          for game in circuit-breakers echoes-of-the-deep alchemists-workshop; do
+          for game in circuit-breakers echoes-of-the-deep shadow-blade-2d; do
             pushd "$game"
             npm ci
             npm test
@@ -86,9 +86,9 @@ jobs:
                   <b>Echoes of the Deep</b>
                   <span>2D underwater exploration &amp; survival dive in Phaser 3.</span>
                 </a>
-                <a class="card" href="./alchemists-workshop/">
-                  <b>Alchemist's Workshop</b>
-                  <span>2D apothecary crafting &amp; shop restoration in Phaser 3.</span>
+                <a class="card" href="./shadow-blade-2d/">
+                  <b>Skyhop Heroes</b>
+                  <span>2D arcade action platformer with coyote-time jumps, air dash &amp; 4 hero suits in Phaser 3.</span>
                 </a>
               </div>
             </div>
