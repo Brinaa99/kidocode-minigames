@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+    <meta name="theme-color" content="#241610" />
+    <title>The Old Bramble — Alchemist's Workshop</title>
+  </head>
+  <body>
+    <main id="app">
+      <header class="topbar">
+        <div class="brand">
+          <img class="brand-seal" src="./assets/interface/icon-seal.svg" alt="" />
+          <div>
+            <b>THE OLD BRAMBLE</b>
+            <small>Apothecary &amp; Herbalism Workshop</small>
+          </div>
+        </div>
+
+        <div class="top-pills">
+          <div class="day-label">Season: Autumn &bull; Day <b id="day">01</b></div>
+          <div class="wallet">
+            <span class="coin"></span>
+            <b id="coins">12</b>
+            <small>GOLD</small>
+          </div>
+          <button id="howto-button" class="top-action-btn" aria-label="How to Play" title="How to Play">How to Play</button>
+          <button id="fullscreen" class="top-action-btn" aria-label="Fullscreen" title="Fullscreen">Fullscreen</button>
+          <button id="pause-button" class="top-action-btn" aria-label="Pause" title="Pause &amp; Audio">Menu</button>
+        </div>
+      </header>
+
+      <div class="workshop-layout">
+        <section class="workbench-column">
+          <section class="workbench" aria-label="Alchemy Workshop Room">
+            <div id="game"></div>
+            <div class="world-label">EAST WING APOTHECARY</div>
+            <div class="toast" id="toast" role="status" aria-live="polite">
+              <img class="toast-sigil" src="./assets/interface/icon-seal.svg" alt="" />
+              <span>
+                <small id="toast-kicker">DISCOVERY</small>
+                <b id="toast-title"></b>
+                <em id="toast-body"></em>
+              </span>
+            </div>
+          </section>
+
+          <section class="experiment-dock" aria-label="Copper Cauldron Controls">
+            <div class="dock-title">
+              <span><strong>COPPER CAULDRON</strong> &mdash; Mixing Station</span>
+              <span id="tool-label" class="tool-badge">TOOL · NONE</span>
+            </div>
+
+            <div class="cauldron-row">
+              <div class="cauldron-drop" id="cauldron-drop">
+                <div class="cauldron-slots" id="cauldron-slots">
+                  <span class="drop-hint">Drag or click + on 2 ingredients to brew</span>
+                </div>
+              </div>
+
+              <div class="heat-control">
+                <span>BURNER</span>
+                <button id="heat-down" type="button" aria-label="Lower temperature">&minus;</button>
+                <div class="heat-track"><i id="heat-fill"></i></div>
+                <button id="heat-up" type="button" aria-label="Raise temperature">+</button>
+                <b id="heat-readout">22°</b>
+              </div>
+            </div>
+
+            <div class="dock-actions">
+              <div class="tool-select" id="tool-select">
+                <button class="lab-tool selected" data-tool="none" type="button" title="No tool">
+                  <span class="no-tool"></span>
+                </button>
+                <button class="lab-tool" data-tool="mortar" type="button" title="Mortar and pestle">
+                  <img src="./assets/interface/tool-mortar.svg" alt="Mortar and pestle" />
+                </button>
+                <button class="lab-tool" data-tool="dropper" type="button" title="Glass dropper">
+                  <img src="./assets/interface/tool-dropper.svg" alt="Glass dropper" />
+                </button>
+                <button class="lab-tool" data-tool="alembic" type="button" title="Copper alembic">
+                  <img src="./assets/interface/tool-alembic.svg" alt="Copper alembic" />
+                </button>
+              </div>
+              <button class="mix-button" id="mix-button" type="button" disabled>
+                BREW MIXTURE <kbd>ENTER</kbd>
+              </button>
+              <button class="clear-button" id="clear-mix" type="button">CLEAR</button>
+            </div>
+          </section>
+        </section>
+
+        <aside class="ledger-column" aria-label="Apothecary Ledger">
+          <nav class="toolbar">
+            <button data-panel="inventory" type="button" class="tool-btn active">
+              <img src="./assets/interface/icon-satchel.svg" alt="" />
+              <span>Satchel</span>
+              <b id="bag-count">0/18</b>
+            </button>
+            <button data-panel="journal" type="button" class="tool-btn">
+              <img src="./assets/interface/icon-journal.svg" alt="" />
+              <span>Journal</span>
+              <b id="recipe-count">0</b>
+            </button>
+            <button data-panel="orders" type="button" class="tool-btn">
+              <img src="./assets/interface/icon-orders.svg" alt="" />
+              <span>Orders</span>
+              <b id="order-count">3</b>
+            </button>
+            <button data-panel="upgrades" type="button" class="tool-btn">
+              <img src="./assets/interface/icon-restore.svg" alt="" />
+              <span>Restore</span>
+              <b>Shop</b>
+            </button>
+          </nav>
+
+          <div class="side-panel" id="side-panel">
+            <div class="panel-head">
+              <div>
+                <small id="panel-kicker">YOUR SATCHEL</small>
+                <h2 id="panel-title">Ingredients</h2>
+              </div>
+              <button class="close-panel" id="close-panel" type="button" aria-label="Close panel">✕</button>
+            </div>
+            <div class="panel-content" id="panel-content"></div>
+          </div>
+        </aside>
+      </div>
+
+      <footer class="statusbar">
+        <span>Click tray items in the room to gather &bull; Click <b>+</b> or drag into cauldron</span>
+        <span class="status-tip" id="status-tip">Curiosity is the first ingredient.</span>
+      </footer>
+
+      <div class="menu-overlay" id="menu-overlay">
+        <div class="menu-card">
+          <img class="menu-mark" src="./assets/interface/icon-seal.svg" alt="" />
+          <div class="eyebrow">AUNT BRAMBLE'S APOTHECARY LEDGER</div>
+          <h1>The Old Bramble Workshop</h1>
+          <p>
+            You inherited a dusty cottage apothecary, a copper cauldron, and neighbors waiting for remedies. Gather herbs, test tools and heat, and restore the shop.
+          </p>
+          <button id="start-game" type="button">OPEN THE WORKSHOP DOOR</button>
+          <button id="menu-howto" type="button" class="secondary-parchment-btn">HOW TO PLAY</button>
+          <small class="menu-note">7 hidden formulas &bull; 3 neighbor requests &bull; 3 cottage restorations</small>
+        </div>
+      </div>
+
+      <div class="pause-overlay hidden" id="howto-overlay" role="dialog" aria-modal="true" aria-label="How to Play Alchemist's Workshop">
+        <div class="pause-card howto-apothecary-card">
+          <button class="close-panel" id="close-howto" type="button" aria-label="Close How to Play">✕</button>
+          <small>APPRENTICE GUIDE</small>
+          <h2>How to Brew &amp; Restore</h2>
+
+          <div class="alchemy-demo-stage" aria-hidden="true">
+            <img src="./assets/ingredients/mint.svg" class="alc-ing ing-a" alt="" />
+            <img src="./assets/ingredients/honey.svg" class="alc-ing ing-b" alt="" />
+            <div class="alc-tool-badge">
+              <img src="./assets/interface/tool-mortar.svg" alt="" />
+              <span>42°</span>
+            </div>
+            <div class="alc-cauldron-wrap">
+              <img src="./assets/workshop/copper-cauldron.svg" class="alc-cauldron" alt="" />
+            </div>
+            <img src="./assets/potions/spring-tonic.svg" class="alc-potion-out" alt="" />
+            <div class="alc-caption-row">
+              <span class="alc-step s1">1. ADD 2 MATERIALS</span>
+              <span class="alc-step s2">2. SET TOOL &amp; HEAT</span>
+              <span class="alc-step s3">3. BOTTLE &amp; SERVE</span>
+            </div>
+          </div>
+
+          <div class="alc-howto-grid">
+            <div><strong>Gather</strong><span>Click ingredients on the wooden tray in the room to fill your Satchel.</span></div>
+            <div><strong>Experiment</strong><span>Drag or click <b>+</b> on 2 ingredients, pick a tool, tune burner heat, and press <b>Brew</b>.</span></div>
+            <div><strong>Serve &amp; Restore</strong><span>Open <b>Orders</b> to deliver potions for Gold, then buy upgrades in <b>Restore</b>.</span></div>
+          </div>
+
+          <button id="howto-done" type="button" class="primary-button">BACK TO WORKBENCH</button>
+        </div>
+      </div>
+
+      <div class="pause-overlay hidden" id="pause-overlay">
+        <div class="pause-card">
+          <button class="close-panel" id="resume-button" type="button" aria-label="Resume">✕</button>
+          <small>TEA BREAK</small>
+          <h2>Workshop Paused</h2>
+          <p>The kettle can simmer while you rest.</p>
+          <label class="setting-row">
+            <span>Hearth Ambience &amp; Chimes</span>
+            <input type="checkbox" id="sound-setting" checked />
+          </label>
+          <button id="resume-lower" type="button" class="primary-button">RETURN TO WORKBENCH</button>
+        </div>
+      </div>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

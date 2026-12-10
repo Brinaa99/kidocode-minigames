@@ -1,0 +1,1417 @@
+{
+ "meta": {
+  "name": "Pixel Platformer Factory and Industrial Tileset",
+  "tile_size": 16,
+  "image": "spritesheet.png",
+  "count": 202
+ },
+ "frames": {
+  "door_closed": {
+   "x": 0,
+   "y": 0,
+   "w": 32,
+   "h": 32,
+   "category": "doors"
+  },
+  "door_open": {
+   "x": 32,
+   "y": 0,
+   "w": 32,
+   "h": 32,
+   "category": "doors"
+  },
+  "door_locked": {
+   "x": 64,
+   "y": 0,
+   "w": 32,
+   "h": 32,
+   "category": "doors"
+  },
+  "steel_tl": {
+   "x": 96,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "category": "terrain"
+  },
+  "steel_top": {
+   "x": 112,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "category": "terrain"
+  },
+  "steel_tr": {
+   "x": 128,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "category": "terrain"
+  },
+  "steel_left": {
+   "x": 144,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "category": "terrain"
+  },
+  "steel_center": {
+   "x": 160,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "category": "terrain"
+  },
+  "steel_right": {
+   "x": 176,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "category": "terrain"
+  },
+  "steel_bl": {
+   "x": 192,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "category": "terrain"
+  },
+  "steel_bottom": {
+   "x": 208,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "category": "terrain"
+  },
+  "steel_br": {
+   "x": 224,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "category": "terrain"
+  },
+  "steel_plat_left": {
+   "x": 240,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "category": "platforms"
+  },
+  "steel_plat_mid": {
+   "x": 256,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "category": "platforms"
+  },
+  "steel_plat_right": {
+   "x": 272,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "category": "platforms"
+  },
+  "steel_fill_b": {
+   "x": 288,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "category": "terrain"
+  },
+  "steel_block": {
+   "x": 224,
+   "y": 80,
+   "w": 16,
+   "h": 16,
+   "category": "gadgets"
+  },
+  "rust_tl": {
+   "x": 320,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "category": "terrain"
+  },
+  "rust_top": {
+   "x": 336,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "category": "terrain"
+  },
+  "rust_tr": {
+   "x": 352,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "category": "terrain"
+  },
+  "rust_left": {
+   "x": 368,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "category": "terrain"
+  },
+  "rust_center": {
+   "x": 384,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "category": "terrain"
+  },
+  "rust_right": {
+   "x": 400,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "category": "terrain"
+  },
+  "rust_bl": {
+   "x": 416,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "category": "terrain"
+  },
+  "rust_bottom": {
+   "x": 432,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "category": "terrain"
+  },
+  "rust_br": {
+   "x": 448,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "category": "terrain"
+  },
+  "rust_plat_left": {
+   "x": 464,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "category": "platforms"
+  },
+  "rust_plat_mid": {
+   "x": 480,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "category": "platforms"
+  },
+  "rust_plat_right": {
+   "x": 496,
+   "y": 0,
+   "w": 16,
+   "h": 16,
+   "category": "platforms"
+  },
+  "rust_fill_b": {
+   "x": 0,
+   "y": 32,
+   "w": 16,
+   "h": 16,
+   "category": "terrain"
+  },
+  "rust_block": {
+   "x": 16,
+   "y": 32,
+   "w": 16,
+   "h": 16,
+   "category": "terrain"
+  },
+  "brick_tl": {
+   "x": 32,
+   "y": 32,
+   "w": 16,
+   "h": 16,
+   "category": "terrain"
+  },
+  "brick_top": {
+   "x": 48,
+   "y": 32,
+   "w": 16,
+   "h": 16,
+   "category": "terrain"
+  },
+  "brick_tr": {
+   "x": 64,
+   "y": 32,
+   "w": 16,
+   "h": 16,
+   "category": "terrain"
+  },
+  "brick_left": {
+   "x": 80,
+   "y": 32,
+   "w": 16,
+   "h": 16,
+   "category": "terrain"
+  },
+  "brick_center": {
+   "x": 96,
+   "y": 32,
+   "w": 16,
+   "h": 16,
+   "category": "terrain"
+  },
+  "brick_right": {
+   "x": 112,
+   "y": 32,
+   "w": 16,
+   "h": 16,
+   "category": "terrain"
+  },
+  "brick_bl": {
+   "x": 128,
+   "y": 32,
+   "w": 16,
+   "h": 16,
+   "category": "terrain"
+  },
+  "brick_bottom": {
+   "x": 144,
+   "y": 32,
+   "w": 16,
+   "h": 16,
+   "category": "terrain"
+  },
+  "brick_br": {
+   "x": 160,
+   "y": 32,
+   "w": 16,
+   "h": 16,
+   "category": "terrain"
+  },
+  "brick_plat_left": {
+   "x": 176,
+   "y": 32,
+   "w": 16,
+   "h": 16,
+   "category": "platforms"
+  },
+  "brick_plat_mid": {
+   "x": 192,
+   "y": 32,
+   "w": 16,
+   "h": 16,
+   "category": "platforms"
+  },
+  "brick_plat_right": {
+   "x": 208,
+   "y": 32,
+   "w": 16,
+   "h": 16,
+   "category": "platforms"
+  },
+  "brick_fill_b": {
+   "x": 224,
+   "y": 32,
+   "w": 16,
+   "h": 16,
+   "category": "terrain"
+  },
+  "brick_block": {
+   "x": 240,
+   "y": 32,
+   "w": 16,
+   "h": 16,
+   "category": "terrain"
+  },
+  "concrete_tl": {
+   "x": 256,
+   "y": 32,
+   "w": 16,
+   "h": 16,
+   "category": "terrain"
+  },
+  "concrete_top": {
+   "x": 272,
+   "y": 32,
+   "w": 16,
+   "h": 16,
+   "category": "terrain"
+  },
+  "concrete_tr": {
+   "x": 288,
+   "y": 32,
+   "w": 16,
+   "h": 16,
+   "category": "terrain"
+  },
+  "concrete_left": {
+   "x": 304,
+   "y": 32,
+   "w": 16,
+   "h": 16,
+   "category": "terrain"
+  },
+  "concrete_center": {
+   "x": 320,
+   "y": 32,
+   "w": 16,
+   "h": 16,
+   "category": "terrain"
+  },
+  "concrete_right": {
+   "x": 336,
+   "y": 32,
+   "w": 16,
+   "h": 16,
+   "category": "terrain"
+  },
+  "concrete_bl": {
+   "x": 352,
+   "y": 32,
+   "w": 16,
+   "h": 16,
+   "category": "terrain"
+  },
+  "concrete_bottom": {
+   "x": 368,
+   "y": 32,
+   "w": 16,
+   "h": 16,
+   "category": "terrain"
+  },
+  "concrete_br": {
+   "x": 384,
+   "y": 32,
+   "w": 16,
+   "h": 16,
+   "category": "terrain"
+  },
+  "concrete_plat_left": {
+   "x": 400,
+   "y": 32,
+   "w": 16,
+   "h": 16,
+   "category": "platforms"
+  },
+  "concrete_plat_mid": {
+   "x": 416,
+   "y": 32,
+   "w": 16,
+   "h": 16,
+   "category": "platforms"
+  },
+  "concrete_plat_right": {
+   "x": 432,
+   "y": 32,
+   "w": 16,
+   "h": 16,
+   "category": "platforms"
+  },
+  "concrete_fill_b": {
+   "x": 448,
+   "y": 32,
+   "w": 16,
+   "h": 16,
+   "category": "terrain"
+  },
+  "concrete_block": {
+   "x": 464,
+   "y": 32,
+   "w": 16,
+   "h": 16,
+   "category": "terrain"
+  },
+  "tech_tl": {
+   "x": 480,
+   "y": 32,
+   "w": 16,
+   "h": 16,
+   "category": "terrain"
+  },
+  "tech_top": {
+   "x": 496,
+   "y": 32,
+   "w": 16,
+   "h": 16,
+   "category": "terrain"
+  },
+  "tech_tr": {
+   "x": 0,
+   "y": 48,
+   "w": 16,
+   "h": 16,
+   "category": "terrain"
+  },
+  "tech_left": {
+   "x": 16,
+   "y": 48,
+   "w": 16,
+   "h": 16,
+   "category": "terrain"
+  },
+  "tech_center": {
+   "x": 32,
+   "y": 48,
+   "w": 16,
+   "h": 16,
+   "category": "terrain"
+  },
+  "tech_right": {
+   "x": 48,
+   "y": 48,
+   "w": 16,
+   "h": 16,
+   "category": "terrain"
+  },
+  "tech_bl": {
+   "x": 64,
+   "y": 48,
+   "w": 16,
+   "h": 16,
+   "category": "terrain"
+  },
+  "tech_bottom": {
+   "x": 80,
+   "y": 48,
+   "w": 16,
+   "h": 16,
+   "category": "terrain"
+  },
+  "tech_br": {
+   "x": 96,
+   "y": 48,
+   "w": 16,
+   "h": 16,
+   "category": "terrain"
+  },
+  "tech_plat_left": {
+   "x": 112,
+   "y": 48,
+   "w": 16,
+   "h": 16,
+   "category": "platforms"
+  },
+  "tech_plat_mid": {
+   "x": 128,
+   "y": 48,
+   "w": 16,
+   "h": 16,
+   "category": "platforms"
+  },
+  "tech_plat_right": {
+   "x": 144,
+   "y": 48,
+   "w": 16,
+   "h": 16,
+   "category": "platforms"
+  },
+  "tech_fill_b": {
+   "x": 160,
+   "y": 48,
+   "w": 16,
+   "h": 16,
+   "category": "terrain"
+  },
+  "tech_block": {
+   "x": 176,
+   "y": 48,
+   "w": 16,
+   "h": 16,
+   "category": "terrain"
+  },
+  "brick_bg": {
+   "x": 192,
+   "y": 48,
+   "w": 16,
+   "h": 16,
+   "category": "background"
+  },
+  "panel_bg": {
+   "x": 208,
+   "y": 48,
+   "w": 16,
+   "h": 16,
+   "category": "background"
+  },
+  "grate_bg": {
+   "x": 224,
+   "y": 48,
+   "w": 16,
+   "h": 16,
+   "category": "background"
+  },
+  "night_bg": {
+   "x": 240,
+   "y": 48,
+   "w": 16,
+   "h": 16,
+   "category": "background"
+  },
+  "acid_top_a": {
+   "x": 256,
+   "y": 48,
+   "w": 16,
+   "h": 16,
+   "category": "liquid"
+  },
+  "acid_top_b": {
+   "x": 272,
+   "y": 48,
+   "w": 16,
+   "h": 16,
+   "category": "liquid"
+  },
+  "acid_fill": {
+   "x": 288,
+   "y": 48,
+   "w": 16,
+   "h": 16,
+   "category": "liquid"
+  },
+  "oil_top_a": {
+   "x": 304,
+   "y": 48,
+   "w": 16,
+   "h": 16,
+   "category": "liquid"
+  },
+  "oil_top_b": {
+   "x": 320,
+   "y": 48,
+   "w": 16,
+   "h": 16,
+   "category": "liquid"
+  },
+  "oil_fill": {
+   "x": 336,
+   "y": 48,
+   "w": 16,
+   "h": 16,
+   "category": "liquid"
+  },
+  "molten_top_a": {
+   "x": 352,
+   "y": 48,
+   "w": 16,
+   "h": 16,
+   "category": "liquid"
+  },
+  "molten_top_b": {
+   "x": 368,
+   "y": 48,
+   "w": 16,
+   "h": 16,
+   "category": "liquid"
+  },
+  "molten_fill": {
+   "x": 384,
+   "y": 48,
+   "w": 16,
+   "h": 16,
+   "category": "liquid"
+  },
+  "gear_large": {
+   "x": 400,
+   "y": 48,
+   "w": 16,
+   "h": 16,
+   "category": "machinery"
+  },
+  "gear_small": {
+   "x": 416,
+   "y": 48,
+   "w": 16,
+   "h": 16,
+   "category": "machinery"
+  },
+  "gear_rusty": {
+   "x": 432,
+   "y": 48,
+   "w": 16,
+   "h": 16,
+   "category": "machinery"
+  },
+  "pipe_h": {
+   "x": 448,
+   "y": 48,
+   "w": 16,
+   "h": 16,
+   "category": "machinery"
+  },
+  "pipe_v": {
+   "x": 464,
+   "y": 48,
+   "w": 16,
+   "h": 16,
+   "category": "machinery"
+  },
+  "pipe_corner_tl": {
+   "x": 480,
+   "y": 48,
+   "w": 16,
+   "h": 16,
+   "category": "machinery"
+  },
+  "pipe_corner_tr": {
+   "x": 496,
+   "y": 48,
+   "w": 16,
+   "h": 16,
+   "category": "machinery"
+  },
+  "pipe_corner_bl": {
+   "x": 0,
+   "y": 64,
+   "w": 16,
+   "h": 16,
+   "category": "machinery"
+  },
+  "pipe_corner_br": {
+   "x": 16,
+   "y": 64,
+   "w": 16,
+   "h": 16,
+   "category": "machinery"
+  },
+  "pipe_valve": {
+   "x": 32,
+   "y": 64,
+   "w": 16,
+   "h": 16,
+   "category": "machinery"
+  },
+  "pipe_leak": {
+   "x": 48,
+   "y": 64,
+   "w": 16,
+   "h": 16,
+   "category": "machinery"
+  },
+  "piston_up": {
+   "x": 64,
+   "y": 64,
+   "w": 16,
+   "h": 16,
+   "category": "machinery"
+  },
+  "piston_down": {
+   "x": 80,
+   "y": 64,
+   "w": 16,
+   "h": 16,
+   "category": "machinery"
+  },
+  "smokestack": {
+   "x": 96,
+   "y": 64,
+   "w": 16,
+   "h": 16,
+   "category": "machinery"
+  },
+  "steam_puff": {
+   "x": 112,
+   "y": 64,
+   "w": 16,
+   "h": 16,
+   "category": "machinery"
+  },
+  "chimney_smoke": {
+   "x": 128,
+   "y": 64,
+   "w": 16,
+   "h": 16,
+   "category": "machinery"
+  },
+  "vent_fan": {
+   "x": 144,
+   "y": 64,
+   "w": 16,
+   "h": 16,
+   "category": "machinery"
+  },
+  "vent_grate": {
+   "x": 160,
+   "y": 64,
+   "w": 16,
+   "h": 16,
+   "category": "machinery"
+  },
+  "control_panel": {
+   "x": 176,
+   "y": 64,
+   "w": 16,
+   "h": 16,
+   "category": "machinery"
+  },
+  "monitor": {
+   "x": 192,
+   "y": 64,
+   "w": 16,
+   "h": 16,
+   "category": "machinery"
+  },
+  "fuse_box": {
+   "x": 208,
+   "y": 64,
+   "w": 16,
+   "h": 16,
+   "category": "machinery"
+  },
+  "tank_vertical": {
+   "x": 224,
+   "y": 64,
+   "w": 16,
+   "h": 16,
+   "category": "machinery"
+  },
+  "boiler": {
+   "x": 240,
+   "y": 64,
+   "w": 16,
+   "h": 16,
+   "category": "machinery"
+  },
+  "generator": {
+   "x": 256,
+   "y": 64,
+   "w": 16,
+   "h": 16,
+   "category": "machinery"
+  },
+  "antenna_tower": {
+   "x": 272,
+   "y": 64,
+   "w": 16,
+   "h": 16,
+   "category": "machinery"
+  },
+  "spikes_up": {
+   "x": 288,
+   "y": 64,
+   "w": 16,
+   "h": 16,
+   "category": "hazards"
+  },
+  "spikes_down": {
+   "x": 304,
+   "y": 64,
+   "w": 16,
+   "h": 16,
+   "category": "hazards"
+  },
+  "spikes_left": {
+   "x": 320,
+   "y": 64,
+   "w": 16,
+   "h": 16,
+   "category": "hazards"
+  },
+  "spikes_right": {
+   "x": 336,
+   "y": 64,
+   "w": 16,
+   "h": 16,
+   "category": "hazards"
+  },
+  "saw_blade": {
+   "x": 352,
+   "y": 64,
+   "w": 16,
+   "h": 16,
+   "category": "hazards"
+  },
+  "laser_emitter": {
+   "x": 368,
+   "y": 64,
+   "w": 16,
+   "h": 16,
+   "category": "hazards"
+  },
+  "laser_beam": {
+   "x": 384,
+   "y": 64,
+   "w": 16,
+   "h": 16,
+   "category": "hazards"
+  },
+  "laser_receiver": {
+   "x": 400,
+   "y": 64,
+   "w": 16,
+   "h": 16,
+   "category": "hazards"
+  },
+  "electric_arc": {
+   "x": 416,
+   "y": 64,
+   "w": 16,
+   "h": 16,
+   "category": "hazards"
+  },
+  "tesla_coil": {
+   "x": 432,
+   "y": 64,
+   "w": 16,
+   "h": 16,
+   "category": "hazards"
+  },
+  "toxic_barrel": {
+   "x": 448,
+   "y": 64,
+   "w": 16,
+   "h": 16,
+   "category": "hazards"
+  },
+  "explosive_barrel": {
+   "x": 464,
+   "y": 64,
+   "w": 16,
+   "h": 16,
+   "category": "hazards"
+  },
+  "falling_weight": {
+   "x": 480,
+   "y": 64,
+   "w": 16,
+   "h": 16,
+   "category": "hazards"
+  },
+  "crusher_head": {
+   "x": 496,
+   "y": 64,
+   "w": 16,
+   "h": 16,
+   "category": "hazards"
+  },
+  "acid_drip": {
+   "x": 0,
+   "y": 80,
+   "w": 16,
+   "h": 16,
+   "category": "hazards"
+  },
+  "warning_sign": {
+   "x": 16,
+   "y": 80,
+   "w": 16,
+   "h": 16,
+   "category": "hazards"
+  },
+  "hazard_stripes": {
+   "x": 32,
+   "y": 80,
+   "w": 16,
+   "h": 16,
+   "category": "hazards"
+  },
+  "skull_sign": {
+   "x": 48,
+   "y": 80,
+   "w": 16,
+   "h": 16,
+   "category": "hazards"
+  },
+  "spring_idle": {
+   "x": 64,
+   "y": 80,
+   "w": 16,
+   "h": 16,
+   "category": "gadgets"
+  },
+  "spring_extended": {
+   "x": 80,
+   "y": 80,
+   "w": 16,
+   "h": 16,
+   "category": "gadgets"
+  },
+  "lever_off": {
+   "x": 96,
+   "y": 80,
+   "w": 16,
+   "h": 16,
+   "category": "gadgets"
+  },
+  "lever_on": {
+   "x": 112,
+   "y": 80,
+   "w": 16,
+   "h": 16,
+   "category": "gadgets"
+  },
+  "button_up": {
+   "x": 128,
+   "y": 80,
+   "w": 16,
+   "h": 16,
+   "category": "gadgets"
+  },
+  "button_pressed": {
+   "x": 144,
+   "y": 80,
+   "w": 16,
+   "h": 16,
+   "category": "gadgets"
+  },
+  "checkpoint_off": {
+   "x": 160,
+   "y": 80,
+   "w": 16,
+   "h": 16,
+   "category": "gadgets"
+  },
+  "checkpoint_on": {
+   "x": 176,
+   "y": 80,
+   "w": 16,
+   "h": 16,
+   "category": "gadgets"
+  },
+  "metal_crate": {
+   "x": 192,
+   "y": 80,
+   "w": 16,
+   "h": 16,
+   "category": "gadgets"
+  },
+  "wood_crate": {
+   "x": 208,
+   "y": 80,
+   "w": 16,
+   "h": 16,
+   "category": "gadgets"
+  },
+  "crumbling_block": {
+   "x": 240,
+   "y": 80,
+   "w": 16,
+   "h": 16,
+   "category": "gadgets"
+  },
+  "question_block": {
+   "x": 256,
+   "y": 80,
+   "w": 16,
+   "h": 16,
+   "category": "gadgets"
+  },
+  "used_block": {
+   "x": 272,
+   "y": 80,
+   "w": 16,
+   "h": 16,
+   "category": "gadgets"
+  },
+  "elevator_pad": {
+   "x": 288,
+   "y": 80,
+   "w": 16,
+   "h": 16,
+   "category": "gadgets"
+  },
+  "teleporter": {
+   "x": 304,
+   "y": 80,
+   "w": 16,
+   "h": 16,
+   "category": "gadgets"
+  },
+  "cable_coil": {
+   "x": 320,
+   "y": 80,
+   "w": 16,
+   "h": 16,
+   "category": "gadgets"
+  },
+  "metal_left": {
+   "x": 336,
+   "y": 80,
+   "w": 16,
+   "h": 16,
+   "category": "moving_platform"
+  },
+  "metal_mid": {
+   "x": 352,
+   "y": 80,
+   "w": 16,
+   "h": 16,
+   "category": "moving_platform"
+  },
+  "metal_right": {
+   "x": 368,
+   "y": 80,
+   "w": 16,
+   "h": 16,
+   "category": "moving_platform"
+  },
+  "chain": {
+   "x": 384,
+   "y": 80,
+   "w": 16,
+   "h": 16,
+   "category": "moving_platform"
+  },
+  "crane_hook": {
+   "x": 400,
+   "y": 80,
+   "w": 16,
+   "h": 16,
+   "category": "moving_platform"
+  },
+  "belt_left_0": {
+   "x": 416,
+   "y": 80,
+   "w": 16,
+   "h": 16,
+   "category": "conveyor"
+  },
+  "belt_left_1": {
+   "x": 432,
+   "y": 80,
+   "w": 16,
+   "h": 16,
+   "category": "conveyor"
+  },
+  "belt_mid_0": {
+   "x": 448,
+   "y": 80,
+   "w": 16,
+   "h": 16,
+   "category": "conveyor"
+  },
+  "belt_mid_1": {
+   "x": 464,
+   "y": 80,
+   "w": 16,
+   "h": 16,
+   "category": "conveyor"
+  },
+  "belt_right_0": {
+   "x": 480,
+   "y": 80,
+   "w": 16,
+   "h": 16,
+   "category": "conveyor"
+  },
+  "belt_right_1": {
+   "x": 496,
+   "y": 80,
+   "w": 16,
+   "h": 16,
+   "category": "conveyor"
+  },
+  "coin_spin_0": {
+   "x": 0,
+   "y": 96,
+   "w": 16,
+   "h": 16,
+   "category": "collectibles"
+  },
+  "coin_spin_1": {
+   "x": 16,
+   "y": 96,
+   "w": 16,
+   "h": 16,
+   "category": "collectibles"
+  },
+  "coin_spin_2": {
+   "x": 32,
+   "y": 96,
+   "w": 16,
+   "h": 16,
+   "category": "collectibles"
+  },
+  "coin_spin_3": {
+   "x": 48,
+   "y": 96,
+   "w": 16,
+   "h": 16,
+   "category": "collectibles"
+  },
+  "bolt": {
+   "x": 64,
+   "y": 96,
+   "w": 16,
+   "h": 16,
+   "category": "collectibles"
+  },
+  "battery": {
+   "x": 80,
+   "y": 96,
+   "w": 16,
+   "h": 16,
+   "category": "collectibles"
+  },
+  "energy_cell": {
+   "x": 96,
+   "y": 96,
+   "w": 16,
+   "h": 16,
+   "category": "collectibles"
+  },
+  "keycard": {
+   "x": 112,
+   "y": 96,
+   "w": 16,
+   "h": 16,
+   "category": "collectibles"
+  },
+  "wrench": {
+   "x": 128,
+   "y": 96,
+   "w": 16,
+   "h": 16,
+   "category": "collectibles"
+  },
+  "heart": {
+   "x": 144,
+   "y": 96,
+   "w": 16,
+   "h": 16,
+   "category": "collectibles"
+  },
+  "gear_coin": {
+   "x": 160,
+   "y": 96,
+   "w": 16,
+   "h": 16,
+   "category": "collectibles"
+  },
+  "oil_can": {
+   "x": 176,
+   "y": 96,
+   "w": 16,
+   "h": 16,
+   "category": "collectibles"
+  },
+  "ladder_top": {
+   "x": 192,
+   "y": 96,
+   "w": 16,
+   "h": 16,
+   "category": "climb"
+  },
+  "ladder_mid": {
+   "x": 208,
+   "y": 96,
+   "w": 16,
+   "h": 16,
+   "category": "climb"
+  },
+  "chain_climb": {
+   "x": 224,
+   "y": 96,
+   "w": 16,
+   "h": 16,
+   "category": "climb"
+  },
+  "pole": {
+   "x": 240,
+   "y": 96,
+   "w": 16,
+   "h": 16,
+   "category": "climb"
+  },
+  "exit_sign": {
+   "x": 256,
+   "y": 96,
+   "w": 16,
+   "h": 16,
+   "category": "doors"
+  },
+  "ceiling_lamp": {
+   "x": 272,
+   "y": 96,
+   "w": 16,
+   "h": 16,
+   "category": "lights"
+  },
+  "wall_lamp": {
+   "x": 288,
+   "y": 96,
+   "w": 16,
+   "h": 16,
+   "category": "lights"
+  },
+  "alarm_light_off": {
+   "x": 304,
+   "y": 96,
+   "w": 16,
+   "h": 16,
+   "category": "lights"
+  },
+  "alarm_light_on": {
+   "x": 320,
+   "y": 96,
+   "w": 16,
+   "h": 16,
+   "category": "lights"
+  },
+  "warning_light": {
+   "x": 336,
+   "y": 96,
+   "w": 16,
+   "h": 16,
+   "category": "lights"
+  },
+  "hanging_cable": {
+   "x": 352,
+   "y": 96,
+   "w": 16,
+   "h": 16,
+   "category": "lights"
+  },
+  "spark": {
+   "x": 368,
+   "y": 96,
+   "w": 16,
+   "h": 16,
+   "category": "lights"
+  },
+  "robot_walker_a": {
+   "x": 384,
+   "y": 96,
+   "w": 16,
+   "h": 16,
+   "category": "enemies"
+  },
+  "robot_walker_b": {
+   "x": 400,
+   "y": 96,
+   "w": 16,
+   "h": 16,
+   "category": "enemies"
+  },
+  "drone_a": {
+   "x": 416,
+   "y": 96,
+   "w": 16,
+   "h": 16,
+   "category": "enemies"
+  },
+  "drone_b": {
+   "x": 432,
+   "y": 96,
+   "w": 16,
+   "h": 16,
+   "category": "enemies"
+  },
+  "spider_bot": {
+   "x": 448,
+   "y": 96,
+   "w": 16,
+   "h": 16,
+   "category": "enemies"
+  },
+  "toxic_slime": {
+   "x": 464,
+   "y": 96,
+   "w": 16,
+   "h": 16,
+   "category": "enemies"
+  },
+  "turret": {
+   "x": 480,
+   "y": 96,
+   "w": 16,
+   "h": 16,
+   "category": "enemies"
+  },
+  "rolling_bomb": {
+   "x": 496,
+   "y": 96,
+   "w": 16,
+   "h": 16,
+   "category": "enemies"
+  },
+  "rust_bucket": {
+   "x": 0,
+   "y": 112,
+   "w": 16,
+   "h": 16,
+   "category": "enemies"
+  },
+  "mech_boss_head": {
+   "x": 16,
+   "y": 112,
+   "w": 16,
+   "h": 16,
+   "category": "enemies"
+  },
+  "robot_arm": {
+   "x": 32,
+   "y": 112,
+   "w": 16,
+   "h": 16,
+   "category": "props"
+  },
+  "toolbox": {
+   "x": 48,
+   "y": 112,
+   "w": 16,
+   "h": 16,
+   "category": "props"
+  },
+  "pallet": {
+   "x": 64,
+   "y": 112,
+   "w": 16,
+   "h": 16,
+   "category": "props"
+  },
+  "barrel_oil": {
+   "x": 80,
+   "y": 112,
+   "w": 16,
+   "h": 16,
+   "category": "props"
+  },
+  "anvil": {
+   "x": 96,
+   "y": 112,
+   "w": 16,
+   "h": 16,
+   "category": "props"
+  },
+  "ore_cart": {
+   "x": 112,
+   "y": 112,
+   "w": 16,
+   "h": 16,
+   "category": "props"
+  },
+  "locker": {
+   "x": 128,
+   "y": 112,
+   "w": 16,
+   "h": 16,
+   "category": "props"
+  },
+  "shelf": {
+   "x": 144,
+   "y": 112,
+   "w": 16,
+   "h": 16,
+   "category": "props"
+  },
+  "sign_caution_wet": {
+   "x": 160,
+   "y": 112,
+   "w": 16,
+   "h": 16,
+   "category": "props"
+  },
+  "hardhat": {
+   "x": 176,
+   "y": 112,
+   "w": 16,
+   "h": 16,
+   "category": "props"
+  },
+  "blueprint": {
+   "x": 192,
+   "y": 112,
+   "w": 16,
+   "h": 16,
+   "category": "props"
+  }
+ }
+}

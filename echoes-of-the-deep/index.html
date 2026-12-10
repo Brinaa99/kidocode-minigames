@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#041a2c" />
+    <meta name="description" content="Dive into the forgotten city of Nacre in Echoes of the Deep." />
+    <title>Echoes of the Deep</title>
+  </head>
+  <body>
+    <main id="shell">
+      <div class="topline">
+        <a class="brand" href="#" aria-label="Echoes of the Deep home"><span class="brand-mark">◉</span> ECHOES <i>OF THE DEEP</i></a>
+        <div class="top-actions">
+          <span class="chapter">SCORE <b id="hud-score">0000</b> &nbsp;|&nbsp; BEST <b id="hud-best">0000</b></span>
+          <button id="howto-open" class="icon-button" aria-label="How to Play" title="How to Play">?</button>
+          <button id="sound-toggle" class="icon-button" aria-label="Toggle sound" title="Toggle ambience">♫</button>
+          <button id="fullscreen" class="icon-button" aria-label="Toggle fullscreen" title="Fullscreen">⛶</button>
+        </div>
+      </div>
+
+      <section class="game-frame" aria-label="Underwater exploration game">
+        <div id="game"></div>
+
+        <div class="hud-top">
+          <div class="location">
+            <span class="location-kicker">ABYSSAL EXPEDITION &nbsp;01</span>
+            <strong>THE SUNKEN GARDEN</strong>
+            <span class="coordinates">
+              PEARLS <b id="pearl-total">00</b>/12 &nbsp;·&nbsp; <span id="combo-badge" class="combo-pill">1× COMBO</span>
+            </span>
+          </div>
+          <div class="depth">
+            <span>DEPTH</span>
+            <strong><b id="depth-value">084</b><small>m</small></strong>
+            <div class="depth-track"><i id="depth-bar"></i></div>
+          </div>
+        </div>
+
+        <div class="hud-bottom">
+          <div class="air" id="air-hud">
+            <span class="air-dot"></span>
+            <span>O<sub>2</sub></span>
+            <div class="air-track"><i id="o2-fill"></i></div>
+            <b id="o2-value">100%</b>
+          </div>
+
+          <div class="discovery-count">
+            <span class="discovery-glyph">✳</span>
+            <span><b id="discovery-total">00</b> <small>OF 06 DISCOVERIES</small></span>
+          </div>
+
+          <div class="controls-hint">
+            <kbd>WASD</kbd><span>SWIM</span><i></i>
+            <kbd>SPACE</kbd><span>BOOST</span><i></i>
+            <kbd>E</kbd><span>SONAR / SCAN</span>
+          </div>
+        </div>
+
+        <div class="scan-prompt" id="scan-prompt"><span class="pulse"></span><span>SPECIMEN IN RANGE — PRESS</span><kbd>E</kbd></div>
+
+        <div class="touch-actions">
+          <button class="touch-btn" id="touch-boost" aria-label="Boost swim">BOOST</button>
+          <button class="touch-btn" id="touch-scan" aria-label="Scan nearby discovery">SCAN <kbd>E</kbd></button>
+        </div>
+
+        <div class="toast" id="toast" role="status" aria-live="polite">
+          <span class="toast-icon">✳</span>
+          <span class="toast-copy"><small>FIELD NOTE ADDED</small><b id="toast-title"></b><em id="toast-text"></em></span>
+        </div>
+
+        <div class="complete-banner" id="complete-banner" role="dialog" aria-modal="true">
+          <div class="complete-card">
+            <span class="intro-overline"><span></span> <b id="end-kicker">EXPEDITION COMPLETE</b></span>
+            <h2 id="end-title">All 06 Field Notes Recorded</h2>
+            <p id="end-body">The sunken garden of Nacre has been mapped.</p>
+            <div class="summary-stats" id="summary-stats"></div>
+            <div class="complete-actions">
+              <button id="keep-exploring" class="secondary-btn">CONTINUE SWIMMING</button>
+              <button id="restart-expedition">NEW DESCENT <span>↺</span></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="complete-banner" id="howto-modal" role="dialog" aria-modal="true" aria-label="How to Play Echoes of the Deep">
+          <div class="complete-card howto-ocean-card">
+            <span class="intro-overline"><span></span> FIELD BRIEFING // HOW TO PLAY</span>
+            <h2>Diving the Sunken Garden</h2>
+
+            <div class="ocean-demo-stage" aria-hidden="true">
+              <div class="ocean-demo-vent">
+                <span class="vent-bubble b1"></span>
+                <span class="vent-bubble b2"></span>
+                <span class="vent-bubble b3"></span>
+                <small>O<sub>2</sub> VENT</small>
+              </div>
+              <img src="./assets/objects/pearl.svg" class="ocean-demo-pearl" alt="" />
+              <img src="./assets/creatures/jellyfish.svg" class="ocean-demo-jelly" alt="" />
+              <div class="ocean-demo-marker">
+                <span class="sonar-wave"></span>
+                <span class="marker-core"></span>
+                <small>SCAN [E]</small>
+              </div>
+              <img src="./assets/characters/diver.svg" class="ocean-demo-diver" alt="" />
+            </div>
+
+            <div class="ocean-howto-grid">
+              <div><strong>Swim &amp; Boost</strong><span>Use <kbd>WASD</kbd> / Arrows (or click) to swim. Hold <kbd>SPACE</kbd> to Jet Boost.</span></div>
+              <div><strong>O<sub>2</sub> &amp; Pearls</strong><span>Collect pearls for combo points, refill at O<sub>2</sub> vents, and dodge pink moon jellies.</span></div>
+              <div><strong>Sonar &amp; Scan</strong><span>Press <kbd>E</kbd> near glowing markers to scan all 6 wonders, or ping from afar to locate them.</span></div>
+            </div>
+
+            <div class="complete-actions">
+              <button id="howto-close">READY TO DIVE <span>↗</span></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="intro" id="intro">
+          <div class="intro-card">
+            <span class="intro-overline"><span></span> FIRST DESCENT &nbsp;·&nbsp; 01</span>
+            <h1>Where the<br/><i>sea remembers.</i></h1>
+            <p>Glide through sunken arches, gather shimmering pearls, dodge stinging moon jellies, recharge at bubble vents, and scan all 6 abyssal wonders before your O<sub>2</sub> runs dry.</p>
+            <div class="intro-actions">
+              <button id="begin">BEGIN DESCENT <span>↗</span></button>
+              <button id="intro-howto" type="button" class="secondary-btn">HOW TO PLAY</button>
+            </div>
+            <div class="intro-foot">
+              <span>WASD / ARROWS &nbsp; SWIM</span>
+              <span>SPACE &nbsp; JET BOOST</span>
+              <span>E &nbsp; SONAR / SCAN</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <span>AN EXPEDITION INTO THE UNKNOWN</span>
+        <span class="footer-center"><i></i> OCEAN DEPTH: <b id="footer-depth">084</b> M</span>
+        <span>FOLLOW THE BUBBLE VENTS &nbsp;·&nbsp; WATCH FOR MOON JELLIES</span>
+      </footer>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

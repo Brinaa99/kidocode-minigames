@@ -1,0 +1,19 @@
+{
+  "name": "circuit-breakers",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Circuit Breakers — 2D retro-industrial automation puzzle game built with Phaser 3 and Vite",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "phaser": "~3.90.0"
+  },
+  "devDependencies": {
+    "vite": "^6.2.0"
+  }
+}

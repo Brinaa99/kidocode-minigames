@@ -1,0 +1,15 @@
+{
+  "name": "Echoes of the Deep original art",
+  "license": "CC0 for files authored for this project",
+  "assets": [
+    {"path":"characters/diver.svg","format":"SVG","dimensions":"96x64","frames":1},
+    {"path":"creatures/moonfish.svg","format":"SVG sprite sheet","dimensions":"128x40","frames":2,"frameSize":"64x40"},
+    {"path":"creatures/jellyfish.svg","format":"SVG sprite sheet","dimensions":"128x48","frames":2,"frameSize":"64x48"},
+    {"path":"objects/pearl.svg","format":"SVG","dimensions":"32x32","frames":1},
+    {"path":"environment/glass-coral.svg","format":"SVG","dimensions":"120x130","frames":1},
+    {"path":"effects/light-ray.svg","format":"SVG","dimensions":"220x680","frames":1},
+    {"path":"effects/kenney/light_01.png","format":"PNG","dimensions":"512x512","frames":1,"source":"Kenney Particle Pack","license":"CC0-1.0","licenseFile":"effects/kenney/License.txt"},
+    {"path":"maps/sunken-garden.tmj","format":"Tiled JSON map","dimensions":"100x21 tiles at 32x32","frames":1}
+  ],
+  "generated_in_game": ["objects: ruin architecture, oxygen vents, currents, and scan markers", "interface: HTML/CSS expedition HUD", "audio: synthesized ambience, sonar ping, boost, and pickup chimes", "effects: bubbles and scan pulses"]
+}

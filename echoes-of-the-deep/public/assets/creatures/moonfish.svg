@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="40" viewBox="0 0 128 40">
+ <g transform="translate(0 0)"><path d="M8 20C20 5 45 5 59 19c-13 16-38 17-51 1z" fill="#d5e7cd" stroke="#4e9c9b" stroke-width="1.5"/><path d="m56 19 8-9-1 18z" fill="#7ec8bd"/><path d="m30 9 8-7 7 8M31 31l8 7 8-8" fill="#a6d8c6"/><circle cx="18" cy="17" r="2" fill="#173c4a"/><path d="M25 19q11 6 22 0" fill="none" stroke="#77aeaa" stroke-width="1.2"/><path d="M9 19 3 16v8z" fill="#93c8bb"/></g>
+ <g transform="translate(64 0)"><path d="M8 20C20 5 45 5 59 19c-13 16-38 17-51 1z" fill="#dae9c7" stroke="#4e9c9b" stroke-width="1.5"/><path d="m56 19 8-9-1 18z" fill="#7ec8bd"/><path d="m30 9 7-7 8 8M31 31l8 7 8-8" fill="#a6d8c6"/><circle cx="18" cy="17" r="2" fill="#173c4a"/><path d="M25 19q11 6 22 0" fill="none" stroke="#77aeaa" stroke-width="1.2"/><path d="M9 19 3 16v8z" fill="#93c8bb"/></g>
+</svg>

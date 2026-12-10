@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Circuit Breakers — Automation Puzzle</title>
+    <link rel="icon" type="image/png" href="./assets/factory/PNG/native/collectibles/energy_cell.png" />
+    <style>
+      @font-face {
+        font-family: 'KenneyFuture';
+        src: url('./assets/ui/Font/Kenney Future.ttf') format('truetype');
+        font-weight: 700;
+        font-style: normal;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: 'KenneyFutureNarrow';
+        src: url('./assets/ui/Font/Kenney Future Narrow.ttf') format('truetype');
+        font-weight: 400;
+        font-style: normal;
+        font-display: swap;
+      }
+      .emblem-frame {
+        background:
+          url('./assets/ui/PNG/Extra/Double/panel_glass_notches.png') center / 100% 100% no-repeat,
+          rgba(11, 16, 23, 0.88);
+      }
+      .capacity-bar-track {
+        background: url('./assets/ui/PNG/Extra/Double/bar_shadow_round_small.png') left center / 100% 100% no-repeat;
+      }
+      .capacity-bar-fill {
+        background: url('./assets/ui/PNG/Blue/Double/bar_round_gloss_small.png') left center / cover no-repeat;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app-shell">
+      <div id="stage-wrapper">
+        <div id="game-canvas-host"></div>
+      </div>
+      <div id="ui-overlay-root" aria-live="polite"></div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

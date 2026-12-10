@@ -1,0 +1,164 @@
+{
+  "project": "Circuit Breakers",
+  "version": "1.0.0",
+  "artDirection": {
+    "style": "Retro-industrial 16x16 pixel art (x4 nearest-neighbor crisp rendering) paired with Kenney Sci-Fi UI panels and Kenney Particle Pack lighting/sparks",
+    "pixelArt": true,
+    "baseTileSize": 64
+  },
+  "sources": [
+    {
+      "id": "factory",
+      "name": "Free Pixel Platformer Factory and Industrial Tileset (16x16)",
+      "author": "reodesuxz",
+      "url": "https://reodesuxz.itch.io/free-pixel-platformer-factory-and-industrial-tileset-16x16",
+      "license": "Free for personal & commercial use (no standalone redistribution); modification permitted",
+      "licenseFile": "assets/factory/LICENSE.txt"
+    },
+    {
+      "id": "ui",
+      "name": "UI Pack: Sci-Fi (2.0)",
+      "author": "Kenney (Kenney.nl)",
+      "url": "https://kenney.nl/assets/ui-pack-sci-fi",
+      "license": "CC0 1.0 Universal",
+      "licenseFile": "assets/ui/License.txt"
+    },
+    {
+      "id": "effects",
+      "name": "Particle Pack (1.1)",
+      "author": "Kenney (Kenney.nl)",
+      "url": "https://kenney.nl/assets/particle-pack",
+      "license": "CC0 1.0 Universal",
+      "licenseFile": "assets/effects/License.txt"
+    },
+    {
+      "id": "custom",
+      "name": "Circuit Breakers 4-Directional Player Sprite Sheet",
+      "author": "Derived from reodesuxz robot_walker_a/b (permitted per factory/LICENSE.txt)",
+      "license": "Project asset"
+    }
+  ],
+  "assets": {
+    "spritesheets": [
+      {
+        "key": "robot_player",
+        "path": "assets/custom/robot_player_sheet.png",
+        "frameWidth": 64,
+        "frameHeight": 64,
+        "frames": 8,
+        "animations": {
+          "idle_south": [0],
+          "walk_south": [0, 1],
+          "idle_north": [2],
+          "walk_north": [2, 3],
+          "idle_east": [4],
+          "walk_east": [4, 5],
+          "idle_west": [6],
+          "walk_west": [6, 7]
+        }
+      },
+      {
+        "key": "coin_spin_sheet",
+        "path": "assets/factory/animations/coin_spin_sheet.png",
+        "frameWidth": 16,
+        "frameHeight": 16,
+        "frames": 4
+      },
+      {
+        "key": "robot_walker_npc",
+        "path": "assets/factory/animations/robot_walk_sheet.png",
+        "frameWidth": 16,
+        "frameHeight": 16,
+        "frames": 2
+      },
+      {
+        "key": "drone_fly_sheet",
+        "path": "assets/factory/animations/drone_fly_sheet.png",
+        "frameWidth": 16,
+        "frameHeight": 16,
+        "frames": 2
+      },
+      {
+        "key": "alarm_light_sheet",
+        "path": "assets/factory/animations/alarm_light_sheet.png",
+        "frameWidth": 16,
+        "frameHeight": 16,
+        "frames": 2
+      }
+    ],
+    "factoryImagesX4": [
+      { "key": "floor_panel", "path": "assets/factory/PNG/x4/background/panel_bg.png", "size": "64x64" },
+      { "key": "floor_grate", "path": "assets/factory/PNG/x4/background/grate_bg.png", "size": "64x64" },
+      { "key": "floor_brick", "path": "assets/factory/PNG/x4/background/brick_bg.png", "size": "64x64" },
+      { "key": "wall_steel_block", "path": "assets/factory/PNG/x4/terrain/steel_block.png", "size": "64x64" },
+      { "key": "wall_steel_center", "path": "assets/factory/PNG/x4/terrain/steel_center.png", "size": "64x64" },
+      { "key": "wall_steel_top", "path": "assets/factory/PNG/x4/terrain/steel_top.png", "size": "64x64" },
+      { "key": "wall_tech_block", "path": "assets/factory/PNG/x4/terrain/tech_block.png", "size": "64x64" },
+      { "key": "wall_tech_center", "path": "assets/factory/PNG/x4/terrain/tech_center.png", "size": "64x64" },
+      { "key": "wall_concrete_block", "path": "assets/factory/PNG/x4/terrain/concrete_block.png", "size": "64x64" },
+      { "key": "crate_metal", "path": "assets/factory/PNG/x4/gadgets/metal_crate.png", "size": "64x64" },
+      { "key": "crate_wood", "path": "assets/factory/PNG/x4/gadgets/wood_crate.png", "size": "64x64" },
+      { "key": "steel_block_gadget", "path": "assets/factory/PNG/x4/gadgets/steel_block.png", "size": "64x64" },
+      { "key": "conveyor_mid_0", "path": "assets/factory/PNG/x4/conveyor/belt_mid_0.png", "size": "64x64" },
+      { "key": "conveyor_mid_1", "path": "assets/factory/PNG/x4/conveyor/belt_mid_1.png", "size": "64x64" },
+      { "key": "conveyor_left_0", "path": "assets/factory/PNG/x4/conveyor/belt_left_0.png", "size": "64x64" },
+      { "key": "conveyor_left_1", "path": "assets/factory/PNG/x4/conveyor/belt_left_1.png", "size": "64x64" },
+      { "key": "conveyor_right_0", "path": "assets/factory/PNG/x4/conveyor/belt_right_0.png", "size": "64x64" },
+      { "key": "conveyor_right_1", "path": "assets/factory/PNG/x4/conveyor/belt_right_1.png", "size": "64x64" },
+      { "key": "item_energy_cell", "path": "assets/factory/PNG/x4/collectibles/energy_cell.png", "size": "64x64" },
+      { "key": "item_battery", "path": "assets/factory/PNG/x4/collectibles/battery.png", "size": "64x64" },
+      { "key": "item_gear_coin", "path": "assets/factory/PNG/x4/collectibles/gear_coin.png", "size": "64x64" },
+      { "key": "item_keycard", "path": "assets/factory/PNG/x4/collectibles/keycard.png", "size": "64x64" },
+      { "key": "station_teleporter", "path": "assets/factory/PNG/x4/gadgets/teleporter.png", "size": "64x64" },
+      { "key": "station_button_up", "path": "assets/factory/PNG/x4/gadgets/button_up.png", "size": "64x64" },
+      { "key": "station_button_pressed", "path": "assets/factory/PNG/x4/gadgets/button_pressed.png", "size": "64x64" },
+      { "key": "checkpoint_off", "path": "assets/factory/PNG/x4/gadgets/checkpoint_off.png", "size": "64x64" },
+      { "key": "checkpoint_on", "path": "assets/factory/PNG/x4/gadgets/checkpoint_on.png", "size": "64x64" },
+      { "key": "door_closed", "path": "assets/factory/PNG/x4/doors/door_closed.png", "size": "128x128" },
+      { "key": "door_locked", "path": "assets/factory/PNG/x4/doors/door_locked.png", "size": "128x128" },
+      { "key": "door_open", "path": "assets/factory/PNG/x4/doors/door_open.png", "size": "128x128" },
+      { "key": "exit_sign", "path": "assets/factory/PNG/x4/doors/exit_sign.png", "size": "64x64" },
+      { "key": "gear_large", "path": "assets/factory/PNG/x4/machinery/gear_large.png", "size": "64x64" },
+      { "key": "gear_small", "path": "assets/factory/PNG/x4/machinery/gear_small.png", "size": "64x64" },
+      { "key": "control_panel", "path": "assets/factory/PNG/x4/machinery/control_panel.png", "size": "64x64" },
+      { "key": "monitor", "path": "assets/factory/PNG/x4/machinery/monitor.png", "size": "64x64" },
+      { "key": "generator", "path": "assets/factory/PNG/x4/machinery/generator.png", "size": "64x64" },
+      { "key": "vent_fan", "path": "assets/factory/PNG/x4/machinery/vent_fan.png", "size": "64x64" },
+      { "key": "pipe_h", "path": "assets/factory/PNG/x4/machinery/pipe_h.png", "size": "64x64" },
+      { "key": "pipe_v", "path": "assets/factory/PNG/x4/machinery/pipe_v.png", "size": "64x64" },
+      { "key": "pipe_corner_tl", "path": "assets/factory/PNG/x4/machinery/pipe_corner_tl.png", "size": "64x64" },
+      { "key": "pipe_corner_tr", "path": "assets/factory/PNG/x4/machinery/pipe_corner_tr.png", "size": "64x64" },
+      { "key": "pipe_valve", "path": "assets/factory/PNG/x4/machinery/pipe_valve.png", "size": "64x64" },
+      { "key": "ceiling_lamp", "path": "assets/factory/PNG/x4/lights/ceiling_lamp.png", "size": "64x64" },
+      { "key": "alarm_light_on", "path": "assets/factory/PNG/x4/lights/alarm_light_on.png", "size": "64x64" },
+      { "key": "alarm_light_off", "path": "assets/factory/PNG/x4/lights/alarm_light_off.png", "size": "64x64" },
+      { "key": "hazard_stripes", "path": "assets/factory/PNG/x4/hazards/hazard_stripes.png", "size": "64x64" },
+      { "key": "warning_sign", "path": "assets/factory/PNG/x4/hazards/warning_sign.png", "size": "64x64" },
+      { "key": "prop_robot_arm", "path": "assets/factory/PNG/x4/props/robot_arm.png", "size": "64x64" },
+      { "key": "prop_blueprint", "path": "assets/factory/PNG/x4/props/blueprint.png", "size": "64x64" },
+      { "key": "prop_toolbox", "path": "assets/factory/PNG/x4/props/toolbox.png", "size": "64x64" }
+    ],
+    "uiImages": [
+      { "key": "ui_panel_screws", "path": "assets/ui/PNG/Extra/Double/panel_rectangle_screws.png", "size": "384x128" },
+      { "key": "ui_panel_glass", "path": "assets/ui/PNG/Extra/Double/panel_glass_notches.png", "size": "128x128" },
+      { "key": "ui_btn_blue", "path": "assets/ui/PNG/Blue/Double/button_square_header_large_rectangle_screws.png", "size": "384x128" },
+      { "key": "ui_btn_green", "path": "assets/ui/PNG/Green/Double/button_square_header_large_rectangle_screws.png", "size": "384x128" },
+      { "key": "ui_btn_red", "path": "assets/ui/PNG/Red/Double/button_square_header_large_rectangle_screws.png", "size": "384x128" },
+      { "key": "ui_btn_yellow", "path": "assets/ui/PNG/Yellow/Double/button_square_header_large_rectangle_screws.png", "size": "384x128" },
+      { "key": "ui_btn_grey", "path": "assets/ui/PNG/Grey/Double/button_square_header_large_rectangle_screws.png", "size": "384x128" },
+      { "key": "ui_bar_bg", "path": "assets/ui/PNG/Extra/Double/bar_shadow_round_large.png", "size": "192x48" },
+      { "key": "ui_bar_fill_blue", "path": "assets/ui/PNG/Blue/Double/bar_round_gloss_large.png", "size": "192x48" },
+      { "key": "ui_font_main", "path": "assets/ui/Font/Kenney Future Narrow.ttf" },
+      { "key": "ui_font_title", "path": "assets/ui/Font/Kenney Future.ttf" }
+    ],
+    "effectImages": [
+      { "key": "fx_spark_1", "path": "assets/effects/PNG (Transparent)/spark_01.png", "size": "512x512" },
+      { "key": "fx_spark_4", "path": "assets/effects/PNG (Transparent)/spark_04.png", "size": "512x512" },
+      { "key": "fx_light_1", "path": "assets/effects/PNG (Transparent)/light_01.png", "size": "512x512" },
+      { "key": "fx_light_2", "path": "assets/effects/PNG (Transparent)/light_02.png", "size": "512x512" },
+      { "key": "fx_smoke_2", "path": "assets/effects/PNG (Transparent)/smoke_02.png", "size": "512x512" },
+      { "key": "fx_star_7", "path": "assets/effects/PNG (Transparent)/star_07.png", "size": "512x512" },
+      { "key": "fx_circle_2", "path": "assets/effects/PNG (Transparent)/circle_02.png", "size": "512x512" }
+    ]
+  }
+}

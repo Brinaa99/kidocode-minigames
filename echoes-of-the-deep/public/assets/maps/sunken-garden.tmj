@@ -1,0 +1,29 @@
+{
+  "compressionlevel": -1,
+  "height": 21,
+  "width": 100,
+  "tileheight": 32,
+  "tilewidth": 32,
+  "infinite": false,
+  "orientation": "orthogonal",
+  "renderorder": "right-down",
+  "tiledversion": "1.11.2",
+  "type": "map",
+  "version": "1.10",
+  "nextlayerid": 8,
+  "nextobjectid": 5,
+  "layers": [
+    {"id":1,"name":"water-far","type":"objectgroup","draworder":"topdown","opacity":0.45,"visible":true,"parallaxx":0.2,"parallaxy":0.2,"offsetx":0,"offsety":0,"objects":[]},
+    {"id":2,"name":"ruins-far","type":"objectgroup","draworder":"topdown","opacity":0.55,"visible":true,"parallaxx":0.45,"parallaxy":0.65,"objects":[]},
+    {"id":3,"name":"water-mid","type":"objectgroup","draworder":"topdown","opacity":0.8,"visible":true,"parallaxx":0.75,"parallaxy":0.85,"objects":[]},
+    {"id":4,"name":"terrain","type":"objectgroup","draworder":"topdown","opacity":1,"visible":true,"objects":[]},
+    {"id":5,"name":"ruins","type":"objectgroup","draworder":"topdown","opacity":1,"visible":true,"objects":[]},
+    {"id":6,"name":"flora-and-creatures","type":"objectgroup","draworder":"topdown","opacity":1,"visible":true,"objects":[]},
+    {"id":7,"name":"discoveries","type":"objectgroup","draworder":"topdown","opacity":1,"visible":true,"objects":[
+      {"id":1,"name":"glass-garden","type":"marine-life","x":365,"y":452,"width":0,"height":0,"point":true,"properties":[{"name":"title","type":"string","value":"A garden of glass"},{"name":"note","type":"string","value":"Sea fans filter tiny drifting plankton from the current."},{"name":"marker","type":"string","value":"01 · FLORA"}]},
+      {"id":2,"name":"moonfish","type":"marine-life","x":1210,"y":462,"width":0,"height":0,"point":true,"properties":[{"name":"title","type":"string","value":"A moonfish passes"},{"name":"note","type":"string","value":"A living reef can flourish inside an ancient city."},{"name":"marker","type":"string","value":"02 · LIFE"}]},
+      {"id":3,"name":"basalt-arch","type":"geology","x":1660,"y":428,"width":0,"height":0,"point":true,"properties":[{"name":"title","type":"string","value":"The basalt arch"},{"name":"note","type":"string","value":"Dark volcanic basalt cools into strong, jointed columns."},{"name":"marker","type":"string","value":"03 · GEOLOGY"}]},
+      {"id":4,"name":"silt-glyph","type":"history","x":2660,"y":444,"width":0,"height":0,"point":true,"properties":[{"name":"title","type":"string","value":"A mark beneath the silt"},{"name":"note","type":"string","value":"A carved spiral survives where currents keep the floor bare."},{"name":"marker","type":"string","value":"04 · HISTORY"}]}
+    ]}
+  ]
+}
