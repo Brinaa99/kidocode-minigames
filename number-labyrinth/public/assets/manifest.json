@@ -1,0 +1,23 @@
+{
+  "name": "The Number Labyrinth — Phase 1: The Forgotten Entrance",
+  "sources": [
+    {
+      "name": "Kenney Modular Dungeon Kit (2.1)",
+      "source": "https://kenney.nl/assets/modular-dungeon-kit",
+      "license": "CC0 1.0 Universal",
+      "path": "models/modular-dungeon"
+    },
+    {
+      "name": "Kenney Mini Dungeon",
+      "source": "https://kenney.nl/assets/mini-dungeon",
+      "license": "CC0 1.0 Universal",
+      "path": "models/mini-dungeon"
+    },
+    {
+      "name": "Quaternius Ultimate Modular Characters (Adventurer)",
+      "source": "https://quaternius.com/",
+      "license": "CC0 1.0 Universal",
+      "path": "models/character"
+    }
+  ]
+}
