@@ -61,13 +61,10 @@ export class HUD {
     if (state.screen === 'LOADING') {
       const pct = Math.round((this.loadProgress.loaded / Math.max(1, this.loadProgress.total)) * 100);
       this.root.innerHTML = `
-        <div class="loading-overlay">
-          <div class="nl-card modal-box sm center">
-            <span class="kicker">THE FORGOTTEN ENTRANCE</span>
-            <h2>The Number Labyrinth</h2>
-            <p class="sub-line">Assembling stone chambers (${pct}%)</p>
-            <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
-          </div>
+        <div class="loading-overlay journal-loading">
+          <p class="journal-loading-title">The Number Labyrinth</p>
+          <p class="journal-loading-line">Lighting the torches&hellip; ${pct}%</p>
+          <div class="journal-loading-track"><div style="width:${pct}%"></div></div>
         </div>
       `;
       return;
@@ -75,33 +72,36 @@ export class HUD {
 
     if (state.screen === 'MENU') {
       this.root.innerHTML = `
-        <div class="menu-overlay">
-          <div class="top-row">
-            <div class="nl-card badge-pill">PHASE 1 &bull; THE FORGOTTEN ENTRANCE</div>
-            <div class="top-actions">
-              <button type="button" class="nl-btn sm" data-act="fs">${this.fullscreen ? 'Exit' : 'Fullscreen'}</button>
-            </div>
-          </div>
-
-          <div class="nl-card menu-card">
-            <span class="kicker">3D MATHEMATICAL ADVENTURE</span>
+        <div class="journal-menu">
+          <div class="journal-page">
+            <span class="journal-pin"></span>
+            <p class="journal-date">Day 1 &mdash; the entrance</p>
             <h1>The Number<br/>Labyrinth</h1>
-            <p class="sub-line">Unlock ancient chambers by mastering stone sequences, integer shafts, and algebra gear vaults.</p>
-            <div class="btn-stack">
-              <button type="button" class="nl-btn gold lg" data-act="new">New Game</button>
-              <button type="button" class="nl-btn lg" data-act="continue" ${hasSave ? '' : 'disabled'}>Continue</button>
-              <button type="button" class="nl-btn lg" data-act="settings">Settings</button>
-            </div>
-            <div class="controls-strip">
-              <span><kbd>WASD</kbd> Move</span>
-              <span><kbd>Drag</kbd> Camera</span>
-              <span><kbd>Space</kbd> Jump</span>
-              <span><kbd>E</kbd> Interact</span>
-            </div>
+            <p class="journal-note">The door only opens for those who can count.</p>
+            <nav class="journal-list">
+              <button type="button" class="sel" data-act="new">New Game</button>
+              <button type="button" data-act="continue" ${hasSave ? '' : 'disabled'}>Continue</button>
+              <button type="button" data-act="settings">Settings</button>
+            </nav>
+            <svg class="journal-doodle" viewBox="0 0 120 60" aria-hidden="true"><path d="M5 50 L25 30 L45 42 L65 15 L85 35 L110 8" fill="none" stroke="#5b3a1e" stroke-width="2" stroke-dasharray="4 5"/><path d="M98 22 l10 10 M108 22 l-10 10" stroke="#9a2a1a" stroke-width="2.5" stroke-linecap="round"/></svg>
+            <svg class="journal-stain" viewBox="0 0 100 100" aria-hidden="true">
+              <path d="M50 9 C73 8 92 26 91 50 C90 74 71 92 48 91 C25 90 8 71 10 48 C12 27 29 10 50 9 Z" fill="none" stroke="#8a5a2b" stroke-width="3.2" stroke-opacity="0.32"/>
+              <path d="M22 30 C30 16 46 11 60 13 M84 62 C78 80 62 89 46 88" fill="none" stroke="#7a4a1f" stroke-width="1.6" stroke-opacity="0.35" stroke-linecap="round"/>
+              <path d="M55 14 C70 16 85 30 87 47" fill="none" stroke="#8a5a2b" stroke-width="5" stroke-opacity="0.12" stroke-linecap="round"/>
+            </svg>
           </div>
-          <div></div>
+          <button type="button" class="journal-fs" data-act="fs">${this.fullscreen ? 'Exit fullscreen' : 'Fullscreen'}</button>
         </div>
       `;
+      this.root.querySelectorAll('.journal-list button').forEach((b) => {
+        const select = () => {
+          if (b.disabled) return;
+          this.root.querySelectorAll('.journal-list button').forEach((o) => o.classList.remove('sel'));
+          b.classList.add('sel');
+        };
+        b.onmouseenter = select;
+        b.onfocus = select;
+      });
       this.root.querySelector('[data-act="new"]').onclick = this.cb.onNewGame;
       this.root.querySelector('[data-act="continue"]').onclick = this.cb.onContinueGame;
       this.root.querySelector('[data-act="settings"]').onclick = () => this.cb.onOpenSettings();
