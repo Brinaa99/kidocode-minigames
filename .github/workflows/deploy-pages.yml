@@ -33,7 +33,7 @@ jobs:
           for dir in */; do
             name="${dir%/}"
             case "$name" in
-              .git|.github|.agents|_site|circuit-breakers|echoes-of-the-deep|alchemists-workshop|shadow-blade-2d|wildwood|number-labyrinth)
+              .git|.github|.agents|_site|circuit-breakers|echoes-of-the-deep|alchemists-workshop|shadow-blade-2d|wildwood|number-labyrinth|bubble-bay-rescue)
                 continue
                 ;;
               *)
@@ -43,7 +43,7 @@ jobs:
           done
 
           # Build and copy the Vite + Phaser 3 / Three.js games
-          for game in circuit-breakers echoes-of-the-deep shadow-blade-2d wildwood number-labyrinth; do
+          for game in circuit-breakers echoes-of-the-deep shadow-blade-2d wildwood number-labyrinth bubble-bay-rescue; do
             pushd "$game"
             npm ci
             npm test
@@ -97,6 +97,10 @@ jobs:
                 <a class="card" href="./number-labyrinth/">
                   <b>The Number Labyrinth (3D)</b>
                   <span>3D mathematical adventure through sequences, integers &amp; algebra vaults.</span>
+                </a>
+                <a class="card" href="./bubble-bay-rescue/">
+                  <b>Bubble Bay Rescue</b>
+                  <span>16-bit 2D underwater Year 1 Mathematics adventure in Phaser 3.</span>
                 </a>
               </div>
             </div>
