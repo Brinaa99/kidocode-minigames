@@ -1,6 +1,5 @@
 /**
- * The Number Detective - Central Game Controller
- * Manages case flow, clue progression, deduction checks, and scoring.
+ * The Number Detective — Central Game Controller
  */
 
 class GameEngine {
@@ -11,6 +10,9 @@ class GameEngine {
     this.score = 0;
     this.cluesFound = 0;
     this.mistakesCount = 0;
+    this.stageMistakeMade = false;
+    this.streak = 0;
+    this.inspectedHotspotsCount = 0;
 
     this.detVis = null;
   }
@@ -19,22 +21,21 @@ class GameEngine {
     this.detVis = new DetectiveVisualizer('detective-canvas');
     this.detVis.start();
 
-    // Hotspot interaction
-    this.detVis.onHotspotClick = (hotspot) => {
-      this.handleHotspotInspected(hotspot);
+    this.detVis.onHotspotClick = (hotspot, isFirstInspect, clientX, clientY) => {
+      this.handleHotspotInspected(hotspot, isFirstInspect, clientX, clientY);
     };
 
     this.bindGlobalEvents();
+    this.bindKeyboardShortcuts();
     this.openMainMenu();
   }
 
   bindGlobalEvents() {
-    // Menu Buttons
     const startBtn = document.getElementById('btn-start-game');
     if (startBtn) {
       startBtn.addEventListener('click', () => {
-        window.uiCtrl.showScreen('hq-screen');
-        window.uiCtrl.updateHQDisplay();
+        window.uiCtrl.showScreen('case-select-screen');
+        window.uiCtrl.renderCaseSelectGrid();
       });
     }
 
@@ -48,59 +49,42 @@ class GameEngine {
 
     const instrBtn = document.getElementById('btn-instructions');
     if (instrBtn) {
-      instrBtn.addEventListener('click', () => {
-        window.uiCtrl.showScreen('instructions-screen');
-      });
+      instrBtn.addEventListener('click', () => window.uiCtrl.showScreen('instructions-screen'));
     }
 
-    const backMenuBtns = document.querySelectorAll('.btn-back-to-menu');
-    backMenuBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        this.openMainMenu();
-      });
+    document.querySelectorAll('.btn-back-to-menu').forEach(btn => {
+      btn.addEventListener('click', () => this.openMainMenu());
     });
 
-    const backHQBtns = document.querySelectorAll('.btn-to-hq');
-    backHQBtns.forEach(btn => {
+    document.querySelectorAll('.btn-to-hq').forEach(btn => {
       btn.addEventListener('click', () => {
         window.uiCtrl.showScreen('hq-screen');
         window.uiCtrl.updateHQDisplay();
       });
     });
 
-    const caseSelectBtns = document.querySelectorAll('.btn-to-case-select');
-    caseSelectBtns.forEach(btn => {
+    document.querySelectorAll('.btn-to-case-select').forEach(btn => {
       btn.addEventListener('click', () => {
         window.uiCtrl.showScreen('case-select-screen');
         window.uiCtrl.renderCaseSelectGrid();
       });
     });
 
-    // Briefing Launch Button
     const startCaseBtn = document.getElementById('btn-briefing-start-case');
     if (startCaseBtn) {
-      startCaseBtn.addEventListener('click', () => {
-        this.enterInvestigation();
-      });
+      startCaseBtn.addEventListener('click', () => this.enterInvestigation());
     }
 
-    // Hint Button
     const hintBtn = document.getElementById('btn-investigation-hint');
     if (hintBtn) {
-      hintBtn.addEventListener('click', () => {
-        window.investigationSys.showHint();
-      });
+      hintBtn.addEventListener('click', () => window.investigationSys.showHint());
     }
 
-    // Next Stage Button
-    const nextStageBtn = document.getElementById('btn-next-stage');
-    if (nextStageBtn) {
-      nextStageBtn.addEventListener('click', () => {
-        this.loadStage(this.currentStageIndex + 1);
-      });
+    const mathHelperBtn = document.getElementById('btn-math-helper');
+    if (mathHelperBtn) {
+      mathHelperBtn.addEventListener('click', () => window.investigationSys.toggleMathHelper());
     }
 
-    // Next Case Button
     const nextCaseBtn = document.getElementById('btn-next-case');
     if (nextCaseBtn) {
       nextCaseBtn.addEventListener('click', () => {
@@ -112,34 +96,49 @@ class GameEngine {
       });
     }
 
-    // Replay Case Button
     const replayBtn = document.getElementById('btn-replay-case');
     if (replayBtn) {
-      replayBtn.addEventListener('click', () => {
-        this.startCase(this.currentCaseId);
-      });
+      replayBtn.addEventListener('click', () => this.startCase(this.currentCaseId));
     }
 
-    // Play Again (Final Screen)
     const playAgainBtn = document.getElementById('btn-play-again');
     if (playAgainBtn) {
-      playAgainBtn.addEventListener('click', () => {
-        this.startCase(1);
-      });
+      playAgainBtn.addEventListener('click', () => this.startCase(1));
     }
 
-    // Reset Progress
     const resetBtn = document.getElementById('btn-reset-progress');
     if (resetBtn) {
       resetBtn.addEventListener('click', () => {
-        if (confirm("Reset all detective case records, stars and badges?")) {
+        if (confirm('Reset all progress and stars?')) {
           window.gameState.resetProgress();
           window.uiCtrl.renderCaseSelectGrid();
           window.uiCtrl.updateHQDisplay();
-          alert("Detective records reset to Case 1.");
         }
       });
     }
+  }
+
+  bindKeyboardShortcuts() {
+    window.addEventListener('keydown', (e) => {
+      if (!window.uiCtrl || window.uiCtrl.currentScreen !== 'investigation-screen') return;
+      if (e.target && ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+
+      const key = e.key.toLowerCase();
+      if (['1', '2', '3', '4'].includes(key)) {
+        const idx = parseInt(key, 10) - 1;
+        const btn = document.querySelector(`#evidence-options-grid .evidence-opt-btn[data-idx="${idx}"]`);
+        if (btn && !btn.disabled) btn.click();
+      } else if (key === 'h') {
+        window.investigationSys.showHint();
+      } else if (key === 'm') {
+        window.investigationSys.toggleMathHelper();
+      } else if (key === 'enter') {
+        const nextBtn = document.getElementById('btn-next-stage');
+        const retryBtn = document.getElementById('btn-retry-stage');
+        if (nextBtn) nextBtn.click();
+        else if (retryBtn) retryBtn.click();
+      }
+    });
   }
 
   openMainMenu() {
@@ -155,14 +154,12 @@ class GameEngine {
     this.score = 0;
     this.cluesFound = 0;
     this.mistakesCount = 0;
+    this.stageMistakeMade = false;
+    this.streak = 0;
+    this.inspectedHotspotsCount = 0;
 
-    // Load case into investigation system
     window.investigationSys.loadCase(this.currentCaseData);
-
-    // Setup visualizer scene & hotspots
     this.detVis.setScene(this.currentCaseData.sceneName, this.currentCaseData.hotspots || []);
-
-    // Show Briefing
     this.showBriefing();
   }
 
@@ -171,14 +168,12 @@ class GameEngine {
     const titleEl = document.getElementById('briefing-case-title');
     const topicEl = document.getElementById('briefing-topic-tag');
     const loreEl = document.getElementById('briefing-lore-text');
-    const objEl = document.getElementById('briefing-objective-text');
     const mathEl = document.getElementById('briefing-math-concept');
 
     if (titleEl) titleEl.textContent = data.title;
-    if (topicEl) topicEl.textContent = `TOPIC: ${data.topic.toUpperCase()}`;
+    if (topicEl) topicEl.textContent = `📌 ${data.topic}`;
     if (loreEl) loreEl.textContent = data.briefing.lore;
-    if (objEl) objEl.textContent = data.briefing.objective;
-    if (mathEl) mathEl.innerHTML = `💡 <strong>Mathematical Principle:</strong> ${data.briefing.mathConcept}`;
+    if (mathEl) mathEl.textContent = `💡 ${data.briefing.mathConcept}`;
 
     window.uiCtrl.showScreen('briefing-screen');
   }
@@ -189,8 +184,23 @@ class GameEngine {
     this.loadStage(0);
   }
 
+  refreshHUD() {
+    if (!this.currentCaseData) return;
+    const totalHotspots = (this.currentCaseData.hotspots || []).length;
+    window.uiCtrl.updateHUD(
+      this.currentCaseData,
+      this.score,
+      this.currentStageIndex,
+      this.currentCaseData.stages.length,
+      this.streak,
+      this.inspectedHotspotsCount,
+      totalHotspots
+    );
+  }
+
   loadStage(index) {
     this.currentStageIndex = index;
+    this.stageMistakeMade = false;
     window.investigationSys.currentStageIndex = index;
     const stages = this.currentCaseData.stages;
 
@@ -199,24 +209,31 @@ class GameEngine {
       return;
     }
 
-    // Hide hint box
+    if (this.detVis) this.detVis.setActiveStage(index);
+
     const hintBox = document.getElementById('investigation-hint-box');
     if (hintBox) hintBox.classList.add('hidden');
 
-    // Update HUD
-    window.uiCtrl.updateHUD(this.currentCaseData, this.score, index, stages.length);
+    this.refreshHUD();
 
-    // Render Stage UI & answer handler
     window.investigationSys.renderStageUI((selectedVal, btnEl, stage) => {
       this.handlePlayerDeduction(selectedVal, btnEl, stage);
     });
   }
 
-  handleHotspotInspected(hotspot) {
-    // When player clicks hotspot, show inspection alert & play sound
+  handleHotspotInspected(hotspot, isFirstInspect, clientX, clientY) {
     const hintBox = document.getElementById('investigation-hint-box');
+    if (isFirstInspect) {
+      this.inspectedHotspotsCount++;
+      this.score += 15;
+      window.uiCtrl.showFloatingClue('+15 ⭐', clientX - 24, clientY - 24);
+      this.refreshHUD();
+    }
+
     if (hintBox) {
-      hintBox.innerHTML = `🔍 <strong>Inspected [${hotspot.label}]:</strong> Clue marks identified!`;
+      hintBox.innerHTML = isFirstInspect
+        ? `🔎 You checked the <strong>${hotspot.label}</strong>! (+15 ⭐)`
+        : `🔎 Already checked the <strong>${hotspot.label}</strong>!`;
       hintBox.classList.remove('hidden');
     }
   }
@@ -227,32 +244,39 @@ class GameEngine {
     const optionsGrid = document.getElementById('evidence-options-grid');
 
     const allBtns = optionsGrid.querySelectorAll('.evidence-opt-btn');
-    allBtns.forEach(b => b.disabled = true);
+    allBtns.forEach(b => (b.disabled = true));
 
     if (isCorrect) {
+      btnEl.classList.add('correct-choice');
       this.cluesFound++;
-      const earned = 100 + (this.mistakesCount === 0 ? 25 : 0);
+      this.streak = this.stageMistakeMade ? 1 : this.streak + 1;
+
+      const streakBonus = this.streak >= 2 ? (this.streak - 1) * 25 : 0;
+      const earned = 100 + (!this.stageMistakeMade ? 25 : 0) + streakBonus;
       this.score += earned;
+
+      if (this.detVis) this.detVis.triggerSuccessBurst();
 
       if (window.soundCtrl) {
         window.soundCtrl.playEvidenceFound();
-        setTimeout(() => window.soundCtrl.playPinConnect(), 300);
+        setTimeout(() => window.soundCtrl.playPinConnect(), 240);
       }
 
-      // Add to Notebook
-      window.investigationSys.addClueToNotebook(`${stage.title}: ${stage.targetAnswer} (${stage.explanation})`);
+      window.investigationSys.addClueToNotebook(stage.explanation);
 
-      // Show floating score
       const rect = btnEl.getBoundingClientRect();
-      window.uiCtrl.showFloatingClue(`+${earned} PTS 🔍`, rect.left + 20, rect.top - 20);
+      window.uiCtrl.showFloatingClue(
+        streakBonus > 0 ? `+${earned} 🔥` : `+${earned} ⭐`,
+        rect.left + 20,
+        rect.top - 16
+      );
 
-      // Feedback display
       if (feedbackBox) {
         feedbackBox.className = 'feedback-box success-feedback';
         feedbackBox.innerHTML = `
-          <div class="feedback-heading">✅ EVIDENCE VERIFIED!</div>
+          <div class="feedback-heading">Awesome! 🎉${streakBonus > 0 ? ` 🔥 ${this.streak}x Streak!` : ''}</div>
           <div class="feedback-body">${stage.explanation}</div>
-          <button id="btn-next-stage" class="pixel-btn btn-confirm">CONTINUE INVESTIGATION ➔</button>
+          <button id="btn-next-stage" class="pixel-btn btn-confirm">Next ▶</button>
         `;
         feedbackBox.classList.remove('hidden');
 
@@ -262,18 +286,20 @@ class GameEngine {
         });
       }
     } else {
+      btnEl.classList.add('wrong-choice');
       this.mistakesCount++;
+      this.stageMistakeMade = true;
+      this.streak = 0;
+
+      if (this.detVis) this.detVis.triggerErrorFlash();
       if (window.soundCtrl) window.soundCtrl.playMistake();
 
       if (feedbackBox) {
         feedbackBox.className = 'feedback-box error-feedback';
         feedbackBox.innerHTML = `
-          <div class="feedback-heading">⚠️ DEDUCTION MISMATCH</div>
-          <div class="feedback-body">
-            Let's re-examine the evidence:<br>
-            ${stage.hint}
-          </div>
-          <button id="btn-retry-stage" class="pixel-btn" style="border-color:#f59e0b; color:#fef3c7;">RE-EXAMINE ↺</button>
+          <div class="feedback-heading">Almost! Try again 💪</div>
+          <div class="feedback-body">💡 ${stage.hint}</div>
+          <button id="btn-retry-stage" class="pixel-btn btn-hint">Try Again ↺</button>
         `;
         feedbackBox.classList.remove('hidden');
 
@@ -282,18 +308,20 @@ class GameEngine {
           feedbackBox.classList.add('hidden');
           allBtns.forEach(b => {
             b.disabled = false;
-            b.classList.remove('selected');
+            b.classList.remove('selected', 'wrong-choice');
           });
         });
       }
     }
 
-    // Refresh HUD
-    window.uiCtrl.updateHUD(this.currentCaseData, this.score, this.currentStageIndex, this.currentCaseData.stages.length);
+    this.refreshHUD();
   }
 
   completeCase() {
-    if (window.soundCtrl) window.soundCtrl.playCaseSolved();
+    if (window.soundCtrl) {
+      window.soundCtrl.playStamp();
+      setTimeout(() => window.soundCtrl.playCaseSolved(), 140);
+    }
 
     const stars = this.mistakesCount === 0 ? 3 : (this.mistakesCount <= 2 ? 2 : 1);
     const badgeKey = `badge_case_${this.currentCaseId}`;
@@ -311,26 +339,18 @@ class GameEngine {
     const debriefEl = document.getElementById('complete-concept-debrief');
     const nextBtn = document.getElementById('btn-next-case');
 
-    if (titleEl) titleEl.textContent = `${this.currentCaseData.title} SOLVED!`;
-    if (scoreEl) scoreEl.textContent = `${this.score} PTS`;
+    if (titleEl) titleEl.textContent = this.currentCaseData.title.replace(`Case ${this.currentCaseId} – `, '');
+    if (scoreEl) scoreEl.textContent = `⭐ ${this.score} PTS`;
+    window.uiCtrl.renderCompleteStars(stars);
 
     if (debriefEl) {
-      debriefEl.innerHTML = `
-        <h3>Investigation Solved:</h3>
-        <p style="color:var(--gold-coin); font-weight:bold;">${this.currentCaseData.topic}</p>
-        <p style="color:#e2e8f0; margin-top:6px;">${this.currentCaseData.briefing.mathConcept}</p>
-        <div style="margin-top:10px; font-family:var(--font-mono); color:#a7f3d0;">
-          All clues connected and filed at Detective Headquarters!
-        </div>
-      `;
+      debriefEl.textContent = `Great job with ${this.currentCaseData.topic}!`;
     }
 
     if (nextBtn) {
-      if (this.currentCaseId >= 10) {
-        nextBtn.textContent = "VIEW FINAL BUREAU RESULTS 🏆";
-      } else {
-        nextBtn.textContent = `OPEN CASE #${this.currentCaseId + 1} ➔`;
-      }
+      nextBtn.textContent = this.currentCaseId >= 10
+        ? 'See Trophy 🏆'
+        : `Case ${this.currentCaseId + 1} ▶`;
     }
 
     window.uiCtrl.showScreen('case-complete-screen');
@@ -348,12 +368,10 @@ class GameEngine {
     const finalScoreEl = document.getElementById('final-total-score');
     const finalCasesEl = document.getElementById('final-cases-completed');
     const finalCluesEl = document.getElementById('final-clues-discovered');
-    const finalRankEl = document.getElementById('final-detective-rank');
 
-    if (finalScoreEl) finalScoreEl.textContent = `${grandScore} PTS`;
+    if (finalScoreEl) finalScoreEl.textContent = `${grandScore}`;
     if (finalCasesEl) finalCasesEl.textContent = `${completedCount} / 10`;
     if (finalCluesEl) finalCluesEl.textContent = `${cluesTotal}`;
-    if (finalRankEl) finalRankEl.textContent = "MASTER NUMBER DETECTIVE 🌟";
 
     window.uiCtrl.showScreen('final-results-screen');
   }

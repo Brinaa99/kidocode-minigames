@@ -1,11 +1,10 @@
 /**
- * The Number Detective - User Interface Controller
- * Screen switching, HUD updates, HQ case board rendering, and modals.
+ * The Number Detective — Simple Kid-Friendly UI Controller
  */
 
 class UIController {
   constructor() {
-    this.currentScreen = 'menu';
+    this.currentScreen = 'menu-screen';
     this.screens = [
       'menu-screen',
       'hq-screen',
@@ -20,7 +19,6 @@ class UIController {
 
   init() {
     this.setupSoundButton();
-    this.setupFullscreenButton();
     this.renderCaseSelectGrid();
     this.updateHQDisplay();
   }
@@ -40,6 +38,10 @@ class UIController {
       }
     });
 
+    if (screenId === 'investigation-screen' && window.gameEngine && window.gameEngine.detVis) {
+      requestAnimationFrame(() => window.gameEngine.detVis.resize());
+    }
+
     if (window.soundCtrl) window.soundCtrl.playClick();
   }
 
@@ -48,7 +50,7 @@ class UIController {
     const updateIcons = () => {
       const isMuted = window.soundCtrl.isMuted();
       btns.forEach(b => {
-        b.innerHTML = isMuted ? '🔇 <span class="btn-lbl">Muted</span>' : '🔊 <span class="btn-lbl">Sound ON</span>';
+        b.innerHTML = isMuted ? '🔇' : '🔊';
         b.classList.toggle('muted', isMuted);
       });
     };
@@ -63,21 +65,6 @@ class UIController {
     updateIcons();
   }
 
-  setupFullscreenButton() {
-    const btns = document.querySelectorAll('.fullscreen-toggle-btn');
-    btns.forEach(b => {
-      b.addEventListener('click', () => {
-        if (!document.fullscreenElement) {
-          document.documentElement.requestFullscreen().catch(err => {
-            console.warn('Fullscreen blocked:', err);
-          });
-        } else {
-          document.exitFullscreen().catch(err => {});
-        }
-      });
-    });
-  }
-
   renderCaseSelectGrid() {
     const grid = document.getElementById('case-grid');
     if (!grid) return;
@@ -89,7 +76,7 @@ class UIController {
       const isCompleted = !!stats;
 
       const card = document.createElement('div');
-      card.className = `case-card pixel-box ${isUnlocked ? 'unlocked' : 'locked'} ${isCompleted ? 'completed' : ''}`;
+      card.className = `case-card glass-card ${isUnlocked ? 'unlocked' : 'locked'} ${isCompleted ? 'completed' : ''}`;
 
       let starsHtml = '';
       if (isCompleted) {
@@ -99,11 +86,16 @@ class UIController {
       }
 
       card.innerHTML = `
-        <div class="case-badge">CASE #${c.id}</div>
-        <div class="case-title">${c.title.replace(`Case ${c.id} – `, '')}</div>
-        <div class="case-topic">📋 ${c.topic}</div>
+        <div>
+          <div class="case-badge">Case ${c.id} · ${c.topic}</div>
+          <div class="case-title">${c.title.replace(`Case ${c.id} – `, '')}</div>
+        </div>
         <div class="case-status">
-          ${!isUnlocked ? '<span class="lock-icon">🔒 CLASSIFIED</span>' : (isCompleted ? `<div class="stars">${starsHtml}</div><div class="high-score">${stats.score} PTS</div>` : '<span class="ready-badge">ACTIVE FILE</span>')}
+          ${!isUnlocked
+            ? '<span class="lock-icon">🔒 Locked</span>'
+            : (isCompleted
+              ? `<div class="stars">${starsHtml}</div><div class="high-score">⭐ ${stats.score}</div>`
+              : '<span class="ready-badge">Play ▶</span>')}
         </div>
       `;
 
@@ -129,16 +121,26 @@ class UIController {
 
     if (rankEl) rankEl.textContent = rank;
     if (casesSolvedEl) casesSolvedEl.textContent = `${solvedCount} / 10`;
-    if (totalScoreEl) totalScoreEl.textContent = `${window.gameState.data.totalScore} PTS`;
+    if (totalScoreEl) totalScoreEl.textContent = `${window.gameState.data.totalScore}`;
     if (cluesCountEl) cluesCountEl.textContent = `${window.gameState.data.cluesDiscovered}`;
+  }
+
+  renderCompleteStars(stars) {
+    const starsEl = document.getElementById('complete-stars');
+    if (!starsEl) return;
+    let html = '';
+    for (let i = 1; i <= 3; i++) {
+      html += `<span class="star ${i <= stars ? 'earned' : 'empty'}">★</span>`;
+    }
+    starsEl.innerHTML = html;
   }
 
   showFloatingClue(text, x, y) {
     const floater = document.createElement('div');
     floater.className = 'floating-clue';
     floater.textContent = text;
-    floater.style.left = `${x}px`;
-    floater.style.top = `${y}px`;
+    floater.style.left = `${Math.max(16, Math.min(window.innerWidth - 130, x))}px`;
+    floater.style.top = `${Math.max(16, y)}px`;
     document.body.appendChild(floater);
 
     setTimeout(() => {
@@ -146,16 +148,37 @@ class UIController {
     }, 1200);
   }
 
-  updateHUD(caseData, score, stageIdx, totalStages) {
+  updateHUD(caseData, score, stageIdx, totalStages, streak = 0, inspectedCount = 0, totalHotspots = 0) {
     const titleEl = document.getElementById('hud-case-title');
     const scoreEl = document.getElementById('hud-score');
     const progEl = document.getElementById('hud-case-progress');
-    const rankEl = document.getElementById('hud-rank-tag');
+    const dotsEl = document.getElementById('hud-progress-dots');
+    const streakPill = document.getElementById('hud-streak-pill');
+    const streakVal = document.getElementById('hud-streak-val');
+    const hotspotsPill = document.getElementById('ops-hotspots-pill');
 
-    if (titleEl) titleEl.textContent = `CASE #${caseData.id}`;
+    if (titleEl) titleEl.textContent = `Case ${caseData.id}`;
     if (scoreEl) scoreEl.textContent = `${score}`;
-    if (progEl) progEl.textContent = `Clue ${stageIdx + 1} of ${totalStages}`;
-    if (rankEl) rankEl.textContent = window.gameState.getDetectiveRank();
+    if (progEl) progEl.textContent = `${Math.min(stageIdx + 1, totalStages)} / ${totalStages}`;
+    if (hotspotsPill) hotspotsPill.textContent = `🔎 ${inspectedCount} / ${totalHotspots} found`;
+
+    if (dotsEl) {
+      dotsEl.innerHTML = '';
+      for (let i = 0; i < totalStages; i++) {
+        const dot = document.createElement('span');
+        dot.className = `prog-dot ${i < stageIdx ? 'done' : (i === stageIdx ? 'current' : '')}`;
+        dotsEl.appendChild(dot);
+      }
+    }
+
+    if (streakPill && streakVal) {
+      if (streak >= 2) {
+        streakVal.textContent = `x${streak}`;
+        streakPill.classList.remove('hidden');
+      } else {
+        streakPill.classList.add('hidden');
+      }
+    }
   }
 }
 

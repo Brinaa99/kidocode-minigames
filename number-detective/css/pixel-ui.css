@@ -1,51 +1,64 @@
 /**
- * The Number Detective - Pixel UI & Noir Aesthetic
- * Detective office, cork evidence boards, case files,
- * brass buttons, and vintage notebook styling.
+ * The Number Detective — Bright Kid-Friendly Storybook Theme
+ * Sunny cream & sky palette, chunky rounded buttons, crisp readability.
  */
 
 :root {
-  --noir-dark: #070b14;
-  --noir-navy: #0f172a;
-  --noir-slate: #1e293b;
-  --wood-desk: #3e2723;
-  --wood-cork: #b45309;
-  --lamp-amber: #f59e0b;
-  --gold-badge: #fbbf24;
-  --evidence-red: #ef4444;
-  --neon-green: #22c55e;
-  --paper-cream: #fef3c7;
-  --font-pixel: 'Press Start 2P', 'Courier New', monospace;
-  --font-mono: 'Share Tech Mono', 'Courier New', monospace;
+  --bg-top: #e0f2fe;
+  --bg-bottom: #fef9c3;
+  --card-bg: #ffffff;
+  --card-soft: #f8fafc;
+  --border-subtle: #e2e8f0;
+
+  --amber: #f59e0b;
+  --amber-dark: #d97706;
+  --amber-light: #fef3c7;
+  --sky: #0ea5e9;
+  --sky-light: #e0f2fe;
+  --green: #22c55e;
+  --green-dark: #16a34a;
+  --green-light: #dcfce7;
+  --red: #ef4444;
+  --red-light: #fee2e2;
+  --purple: #8b5cf6;
+
+  --text-primary: #1e293b;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+
+  --font-display: 'Fredoka', system-ui, sans-serif;
+  --font-sans: 'Nunito', system-ui, sans-serif;
+
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --shadow-card: 0 10px 28px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
 }
 
-/* Pixel Box Styling */
+/* Bright Storybook Card */
+.glass-card,
 .pixel-box {
-  background: rgba(15, 23, 42, 0.94);
-  border: 4px solid #475569;
-  box-shadow: 
-    0 0 0 2px #000,
-    inset 0 0 0 2px rgba(254, 243, 199, 0.12),
-    0 8px 24px rgba(0, 0, 0, 0.7);
+  background: var(--card-bg);
+  border: 2px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
   position: relative;
-  image-rendering: pixelated;
 }
 
-/* Pixel Buttons */
+/* Chunky Friendly Buttons */
 .pixel-btn {
-  font-family: var(--font-pixel);
-  font-size: 0.75rem;
-  padding: 10px 16px;
-  background: #0f172a;
-  color: #fff;
-  border: 3px solid #334155;
-  box-shadow: 
-    0 4px 0 #000,
-    0 0 10px rgba(245, 158, 11, 0.2);
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  font-weight: 600;
+  padding: 10px 18px;
+  background: #ffffff;
+  color: var(--text-primary);
+  border: 2px solid #cbd5e1;
+  border-bottom-width: 4px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   outline: none;
-  transition: all 0.1s ease;
-  text-transform: uppercase;
+  transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -54,166 +67,358 @@
 }
 
 .pixel-btn:hover:not(:disabled) {
-  background: #1e293b;
-  border-color: var(--gold-badge);
-  box-shadow: 
-    0 4px 0 #000,
-    0 0 14px var(--gold-badge);
+  background: #f8fafc;
+  border-color: var(--amber);
   transform: translateY(-2px);
 }
 
 .pixel-btn:active:not(:disabled) {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 #000;
+  transform: translateY(1px);
+  border-bottom-width: 2px;
+}
+
+.pixel-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-lg {
+  padding: 14px 26px;
+  font-size: 1.15rem;
+  border-radius: var(--radius-md);
 }
 
 .btn-primary {
-  background: #b45309;
-  border-color: #f59e0b;
-  color: #ffffff;
+  background: #fbbf24;
+  border-color: #d97706;
+  color: #451a03;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #fcd34d;
+  border-color: #b45309;
+}
+
+.btn-sky {
+  background: #e0f2fe;
+  border-color: #38bdf8;
+  color: #0369a1;
+}
+
+.btn-sky:hover:not(:disabled) {
+  background: #bae6fd;
+  border-color: #0284c7;
 }
 
 .btn-confirm {
-  background: #15803d;
-  border-color: #4ade80;
+  background: #22c55e;
+  border-color: #15803d;
   color: #ffffff;
+}
+
+.btn-confirm:hover:not(:disabled) {
+  background: #4ade80;
+  border-color: #15803d;
+  color: #052e16;
 }
 
 .btn-hint {
-  background: #78350f;
-  border-color: #d97706;
-  color: #fef08a;
+  background: #fef3c7;
+  border-color: #f59e0b;
+  color: #92400e;
 }
 
-/* Evidence Option Buttons */
+.btn-hint:hover:not(:disabled) {
+  background: #fde68a;
+  border-color: #d97706;
+}
+
+.btn-tool {
+  background: #e0f2fe;
+  border-color: #38bdf8;
+  color: #0369a1;
+}
+
+.btn-tool:hover:not(:disabled) {
+  background: #bae6fd;
+  border-color: #0284c7;
+}
+
+.btn-ghost-danger {
+  background: transparent;
+  border-color: #fecaca;
+  border-bottom-width: 2px;
+  color: #dc2626;
+  font-size: 0.82rem;
+  padding: 6px 12px;
+}
+
+.btn-ghost-danger:hover:not(:disabled) {
+  background: #fee2e2;
+  border-color: #ef4444;
+}
+
+/* Big Chunky Answer Buttons */
 .evidence-opt-btn {
-  background: #1e293b;
-  border-color: #475569;
-  font-size: 0.85rem;
-  padding: 12px 16px;
+  background: #f8fafc;
+  border: 2.5px solid #cbd5e1;
+  border-bottom-width: 5px;
+  border-radius: var(--radius-md);
+  padding: 20px 20px;
   justify-content: flex-start;
   text-align: left;
+  gap: 14px;
+}
+
+.evidence-opt-btn:hover:not(:disabled) {
+  background: #fffbeb;
+  border-color: #f59e0b;
+}
+
+.evidence-opt-btn .opt-key {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #e0f2fe;
+  color: #0369a1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.evidence-opt-btn .opt-text {
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: var(--text-primary);
 }
 
 .evidence-opt-btn.selected {
-  background: #0284c7;
-  border-color: #38bdf8;
-  color: #ffffff;
-  box-shadow: 0 0 16px rgba(56, 189, 248, 0.6);
+  background: #e0f2fe;
+  border-color: #0ea5e9;
 }
 
-/* Detective Notebook */
+.evidence-opt-btn.correct-choice {
+  background: #dcfce7 !important;
+  border-color: #22c55e !important;
+  opacity: 1 !important;
+}
+
+.evidence-opt-btn.wrong-choice {
+  background: #fee2e2 !important;
+  border-color: #ef4444 !important;
+  animation: shakeWrong 0.35s ease;
+}
+
+@keyframes shakeWrong {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  55% { transform: translateX(6px); }
+  80% { transform: translateX(-3px); }
+}
+
+/* Compact Clue Sticker Tray */
 .notebook-panel {
   background: #fffbeb;
-  border: 3px solid #78350f;
-  border-radius: 6px;
-  padding: 14px;
-  color: #1e293b;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
-  position: relative;
-  background-image: repeating-linear-gradient(
-    transparent,
-    transparent 23px,
-    #e2e8f0 23px,
-    #e2e8f0 24px
-  );
-  line-height: 24px;
+  border: 2px solid #fcd34d;
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  color: var(--text-primary);
+  box-shadow: 0 6px 16px rgba(245, 158, 11, 0.1);
 }
 
 .notebook-header {
-  font-family: var(--font-pixel);
-  font-size: 0.75rem;
-  color: #78350f;
-  border-bottom: 2px solid #b45309;
-  padding-bottom: 6px;
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #92400e;
   margin-bottom: 8px;
   display: flex;
   align-items: center;
   gap: 6px;
 }
 
+.notebook-count {
+  margin-left: auto;
+  font-size: 0.78rem;
+  background: #fde68a;
+  color: #78350f;
+  padding: 2px 10px;
+  border-radius: 999px;
+}
+
 .notebook-clues-list {
   list-style: none;
-  font-family: var(--font-mono);
-  font-size: 0.95rem;
-  color: #0f172a;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .notebook-entry {
-  margin-bottom: 6px;
+  background: #ffffff;
+  border: 1.5px solid #86efac;
+  color: #166534;
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 999px;
+  animation: fadeSlideIn 0.22s ease;
 }
 
 .clue-bullet {
-  color: #b45309;
-  font-weight: bold;
+  color: #16a34a;
+  margin-right: 4px;
 }
 
 .notebook-empty {
-  color: #64748b;
-  font-style: italic;
+  color: #92400e;
+  opacity: 0.75;
+  font-size: 0.88rem;
 }
 
-/* Clue Hint Box */
+/* Hint Box */
 .hint-box {
-  background: rgba(245, 158, 11, 0.2);
-  border-left: 4px solid var(--gold-badge);
-  padding: 8px 12px;
-  font-size: 0.9rem;
-  color: #fef08a;
-  margin-top: 10px;
-  border-radius: 0 4px 4px 0;
+  background: #fef3c7;
+  border: 2px solid #f59e0b;
+  padding: 10px 14px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #78350f;
+  margin-top: 12px;
+  border-radius: var(--radius-sm);
+  animation: fadeSlideIn 0.2s ease;
 }
 
-/* Floating Clue Reward */
+/* Visual Math Helper Box */
+.math-helper-box {
+  margin-top: 12px;
+  padding: 12px 14px;
+  background: #f0f9ff;
+  border: 2px solid #7dd3fc;
+  border-radius: var(--radius-sm);
+  color: #0c4a6e;
+  font-size: 0.92rem;
+  font-weight: 700;
+  animation: fadeSlideIn 0.2s ease;
+}
+
+.math-helper-title {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  color: #0284c7;
+  margin-bottom: 6px;
+}
+
+.math-pills-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.math-pill {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1.5px solid #7dd3fc;
+  color: #0369a1;
+}
+
+.math-pill.highlight {
+  background: #fef3c7;
+  border-color: #f59e0b;
+  color: #92400e;
+}
+
+/* Floating Score Pop */
 .floating-clue {
   position: fixed;
-  font-family: var(--font-pixel);
-  font-size: 1.1rem;
-  color: #4ade80;
-  text-shadow: 0 0 8px #16a34a, 2px 2px 0 #000;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #166534;
+  background: #dcfce7;
+  border: 2px solid #22c55e;
+  padding: 5px 12px;
+  border-radius: 999px;
+  box-shadow: 0 6px 16px rgba(34, 197, 94, 0.25);
   pointer-events: none;
-  animation: floatClue 1.2s ease-out forwards;
+  animation: floatClue 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   z-index: 1000;
 }
 
 @keyframes floatClue {
-  0% { opacity: 0; transform: translateY(0) scale(0.8); }
-  20% { opacity: 1; transform: translateY(-10px) scale(1.1); }
-  80% { opacity: 1; transform: translateY(-30px) scale(1); }
-  100% { opacity: 0; transform: translateY(-45px) scale(0.9); }
+  0% { opacity: 0; transform: translateY(6px) scale(0.85); }
+  20% { opacity: 1; transform: translateY(-10px) scale(1.08); }
+  80% { opacity: 1; transform: translateY(-34px) scale(1); }
+  100% { opacity: 0; transform: translateY(-50px) scale(0.95); }
+}
+
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 /* Feedback Boxes */
 .feedback-box {
-  margin-top: 12px;
-  padding: 12px 16px;
-  border-radius: 4px;
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  animation: fadeSlideIn 0.2s ease;
 }
 
 .success-feedback {
-  background: rgba(21, 128, 61, 0.35);
+  background: #dcfce7;
   border: 2px solid #22c55e;
-  box-shadow: 0 0 12px rgba(34, 197, 94, 0.3);
 }
 
 .error-feedback {
-  background: rgba(185, 28, 28, 0.35);
+  background: #fee2e2;
   border: 2px solid #ef4444;
-  box-shadow: 0 0 12px rgba(239, 68, 68, 0.3);
 }
 
 .feedback-heading {
-  font-family: var(--font-pixel);
-  font-size: 0.75rem;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
   margin-bottom: 4px;
 }
-.success-feedback .feedback-heading { color: #4ade80; }
-.error-feedback .feedback-heading { color: #f87171; }
+
+.success-feedback .feedback-heading { color: #15803d; }
+.error-feedback .feedback-heading { color: #b91c1c; }
 
 .feedback-body {
-  font-family: var(--font-mono);
-  font-size: 0.95rem;
-  line-height: 1.4;
-  color: #e2e8f0;
-  margin-bottom: 8px;
+  font-size: 0.96rem;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--text-primary);
+  margin-bottom: 10px;
+}
+
+/* Celebratory Stamp */
+.case-stamp {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  color: #15803d;
+  background: #dcfce7;
+  border: 2.5px solid #22c55e;
+  padding: 6px 18px;
+  border-radius: 999px;
+  margin-bottom: 12px;
+  animation: stampPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes stampPop {
+  0% { opacity: 0; transform: scale(1.5); }
+  100% { opacity: 1; transform: scale(1); }
 }
