@@ -97,7 +97,7 @@ export class MainMenuScene extends Phaser.Scene {
       },
     });
 
-    // Crisp 16-bit Arcade Title
+    // Crisp Arcade Title
     this.add
       .text(GAME_WIDTH / 2 + 90, 178, 'BUBBLE BAY\nRESCUE', {
         fontFamily: 'Consolas, "Courier New", monospace',
@@ -112,7 +112,7 @@ export class MainMenuScene extends Phaser.Scene {
       .setOrigin(0.5);
 
     this.add
-      .text(GAME_WIDTH / 2 + 90, 278, '16-BIT UNDERWATER MATH ADVENTURE', {
+      .text(GAME_WIDTH / 2 + 90, 278, 'UNDERWATER MATH ADVENTURE', {
         fontFamily: 'Consolas, "Courier New", monospace',
         fontSize: '18px',
         fontStyle: 'bold',
