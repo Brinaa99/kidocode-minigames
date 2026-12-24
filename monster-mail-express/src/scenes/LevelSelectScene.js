@@ -4,7 +4,7 @@ import { LEVELS } from '../data/levels.js';
 import { ProgressManager } from '../systems/ProgressManager.js';
 import { audioManager } from '../systems/AudioManager.js';
 import { mailUI } from '../ui/MailUI.js';
-import { drawTownWorld, MAIL_FONT, makeGlossPanel } from './MainMenuScene.js';
+import { drawTownWorld, MAIL_FONT, makeGlossPanel, stepTownWorld } from './MainMenuScene.js';
 
 /**
  * Unique Metro Transit Route Map (connected highway pins R1 -> R8 across the city, NOT a 4-column card grid!)
@@ -17,7 +17,7 @@ export class LevelSelectScene extends Phaser.Scene {
     audioManager.attachScene(this);
     audioManager.playBgm('bgm_menu');
     const progress = new ProgressManager();
-    drawTownWorld(this);
+    drawTownWorld(this, { showPlazaFountain: false });
 
     this.add.nineslice(GAME_WIDTH / 2, 62, 'ui_btn_blue', null, 450, 62, 18, 18, 18, 22);
     this.add.text(GAME_WIDTH / 2, 58, 'CITY DISPATCH TRANSIT MAP', {
@@ -37,7 +37,7 @@ export class LevelSelectScene extends Phaser.Scene {
       { id: 7, x: 495, y: 472 }, { id: 8, x: 215, y: 528 },
     ];
 
-    const lineG = this.add.graphics();
+    const lineG = this.add.graphics().setDepth(12);
     lineG.lineStyle(14, 0x1e293b, 0.9);
     lineG.beginPath();
     pins.forEach((p, i) => (i === 0 ? lineG.moveTo(p.x, p.y) : lineG.lineTo(p.x, p.y)));
@@ -65,7 +65,7 @@ export class LevelSelectScene extends Phaser.Scene {
   }
 
   makeRoutePin(x, y, lvl, rec, unlocked) {
-    const c = this.add.container(x, y);
+    const c = this.add.container(x, y).setDepth(22);
     const key = !unlocked ? 'ui_btn_grey' : rec.completed ? 'ui_btn_green' : 'ui_btn_yellow';
     const bg = this.add.nineslice(0, 0, key, null, 186, 86, 18, 18, 18, 22);
     if (!unlocked) bg.setAlpha(0.75);
@@ -91,7 +91,7 @@ export class LevelSelectScene extends Phaser.Scene {
   }
 
   makeBtn(x, y, w, h, label, key, color, onClick) {
-    const c = this.add.container(x, y);
+    const c = this.add.container(x, y).setDepth(22);
     const bg = this.add.nineslice(0, 0, key, null, w, h, 16, 16, 16, 20);
     const t = this.add.text(0, -3, label, { fontFamily: MAIL_FONT, fontSize: '17px', fontStyle: 'bold', color }).setOrigin(0.5);
     c.add([bg, t]).setSize(w, h).setInteractive({ useHandCursor: true });

@@ -14,15 +14,24 @@ export class GameScene extends Phaser.Scene {
     this.levelId = data?.levelId || 1;
     this.level = LEVELS.find((l) => l.id === this.levelId) || LEVELS[0];
     this.progress = new ProgressManager();
+
     this.idx = 0;
     this.mistakes = 0;
     this.strikes = 0;
     this.coinsEarned = 0;
-    this.fuelMax = (this.level.routeSeconds || 34) + (this.progress.hasUpgrade('megaTank') ? 12 : 0);
+
+    // Fair, generous fuel timer (+12s base buffer + 12s if Mega Tank owned)
+    this.fuelMax = (this.level.routeSeconds || 34) + 12 + (this.progress.hasUpgrade('megaTank') ? 12 : 0);
     this.fuel = this.fuelMax;
     this.finished = false;
 
-    // Live in-game town clock (starts at 8:30 AM + route offset)
+    // Crucial state locks to prevent multi-frame coin spam or instant multi-strikes!
+    this.taskTransitioning = false;
+    this.strikeCooldown = 0;
+    this.pickupCooldown = 0;
+    this.hornCooldown = 0;
+
+    // Live in-game town clock
     this.townMinutes = 8 * 60 + 30 + (this.levelId - 1) * 20;
     this.clockAccum = 0;
 
@@ -33,6 +42,7 @@ export class GameScene extends Phaser.Scene {
     this.carriedParcel = null;
     this.orderStep = 0;
     this.gridState = null;
+    this.gridHighlight = null;
     this.driveTarget = null;
   }
 
@@ -47,33 +57,33 @@ export class GameScene extends Phaser.Scene {
   create() {
     audioManager.attachScene(this);
     audioManager.playBgm('bgm_play');
-    drawTownWorld(this, { showPlazaFountain: true });
+    // Keep center park clean & drivable during gameplay (no fountain under spawn!)
+    drawTownWorld(this, { showPlazaFountain: false });
 
     this.physics.world.setBounds(28, 66, GAME_WIDTH - 56, GAME_HEIGHT - 96);
 
-    // Visually Attractive Top-Right Town Mini-Map (clean rounded radar frame!)
+    // Visually Attractive Top-Right Town Mini-Map
     this.miniMapG = this.add.graphics().setDepth(45);
 
-    // Ambient moving AI traffic cars on outer avenues + strolling sidewalk pedestrians!
+    // Ambient AI traffic cars cruising gently on outer vertical avenues (never blocking central parcels or clock spawn!)
     this.trafficCars = [
-      { sp: this.add.image(140, 260, 'car_taxi').setScale(0.95).setDepth(22), vx: 130, y: 260 },
-      { sp: this.add.image(1120, 536, 'car_teal').setScale(0.95).setRotation(Math.PI).setDepth(22), vx: -115, y: 536 },
+      { sp: this.add.image(226, 120, 'car_taxi').setScale(0.92).setRotation(Math.PI / 2).setDepth(22), vy: 95, x: 226 },
+      { sp: this.add.image(1054, 580, 'car_teal').setScale(0.92).setRotation(-Math.PI / 2).setDepth(22), vy: -90, x: 1054 },
     ];
     this.pedestrians = [
-      { sp: this.add.sprite(150, 212, 'px_npc', 3).setScale(2.4).setDepth(16), vx: 32, minX: 60, maxX: 310 },
-      { sp: this.add.sprite(1120, 448, 'px_npc', 6).setScale(2.4).setDepth(16), vx: -28, minX: 1050, maxX: 1220 },
+      { sp: this.add.sprite(120, 212, 'px_npc', 3).setScale(2.4).setDepth(16), vx: 28, minX: 46, maxX: 180 },
+      { sp: this.add.sprite(1140, 448, 'px_npc', 6).setScale(2.4).setDepth(16), vx: -26, minX: 1096, maxX: 1236 },
     ];
 
     this.driveMarker = this.add.circle(0, 0, 18, 0x3b82f6, 0.2).setStrokeStyle(3, 0xfacc15, 1).setVisible(false).setDepth(18);
 
-    // Playable Milo's Delivery Van with smooth acceleration, drag & custom garage paint!
+    // Playable Milo's Delivery Van with crisp, snappy arcade driving & custom paint!
     this.van = this.physics.add.sprite(640, 396, 'mail_van')
-      .setScale(1.18)
+      .setScale(1.16)
       .setTint(PAINT_TINTS[this.progress.data.paint] || 0xffffff)
       .setDepth(30);
     this.van.setCollideWorldBounds(true);
-    this.van.body.setSize(46, 36).setOffset(15, 8);
-    this.van.body.setDrag(620, 620);
+    this.van.body.setSize(44, 34).setOffset(16, 9);
 
     this.roofWrap = this.add.container(640, 366).setDepth(35).setVisible(false);
     this.roofBox = this.add.image(0, 0, 'mail_parcel').setScale(0.75);
@@ -96,7 +106,7 @@ export class GameScene extends Phaser.Scene {
     this.input.keyboard.on('keydown-E', () => this.tryDropOrAct());
 
     this.input.on('pointerdown', (pointer) => {
-      if (this.finished || pointer.y < 68 || pointer.y > GAME_HEIGHT - 24) return;
+      if (this.finished || this.taskTransitioning || pointer.y < 68 || pointer.y > GAME_HEIGHT - 24) return;
       audioManager.unlock();
       if (this.task?.kind === 'direction' && this.gridState) {
         this.handleGridClick(pointer.x, pointer.y);
@@ -136,6 +146,7 @@ export class GameScene extends Phaser.Scene {
     this.driveTarget = null;
     this.driveMarker.setVisible(false);
     this.gridState = null;
+    this.gridHighlight = null;
     this.orderStep = 0;
   }
 
@@ -156,16 +167,28 @@ export class GameScene extends Phaser.Scene {
   }
 
   registerStrike(msg) {
+    if (this.finished || this.taskTransitioning || this.strikeCooldown > 0) return;
+    this.strikeCooldown = 1.15;
     this.mistakes += 1;
     this.strikes += 1;
     audioManager.playSfx('wrong');
     this.cameras.main.shake(150, 0.005);
-    this.popBanner(this.van.x, this.van.y - 46, msg, '#fca5a5');
+    this.popBanner(this.van.x, Math.max(120, this.van.y - 46), msg, '#fca5a5');
     mailUI.updateHud({ strikes: this.strikes });
-    if (this.strikes >= 3) this.time.delayedCall(650, () => this.finishRoute());
+    if (this.strikes >= 3) {
+      this.taskTransitioning = true;
+      this.van.body.setVelocity(0, 0);
+      this.time.delayedCall(650, () => this.finishRoute());
+    }
   }
 
   completeTask(msg) {
+    if (this.finished || this.taskTransitioning) return;
+    this.taskTransitioning = true;
+    this.driveTarget = null;
+    this.driveMarker.setVisible(false);
+    this.van.body.setVelocity(0, 0);
+
     audioManager.playCoin();
     const reward = 12;
     this.coinsEarned += reward;
@@ -174,7 +197,7 @@ export class GameScene extends Phaser.Scene {
     this.popBanner(GAME_WIDTH / 2, 220, `${msg} (+${reward} C)`, '#86efac');
     this.idx += 1;
     mailUI.updateHud({ stopIdx: this.idx, totalStops: this.level.tasks.length, coins: totalCoins });
-    this.time.delayedCall(750, () => this.loadTask());
+    this.time.delayedCall(820, () => this.loadTask());
   }
 
   makeWorldTag(x, y, text, { bgCol = 0xffffff, borderCol = 0x1e3a8a, textCol = '#1e3a5f', w = 74 } = {}) {
@@ -187,6 +210,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   loadTask() {
+    if (this.finished) return;
     const task = this.level.tasks[this.idx];
     if (!task || this.strikes >= 3) {
       this.finishRoute();
@@ -194,32 +218,37 @@ export class GameScene extends Phaser.Scene {
     }
 
     this.clearTaskWorld();
+    this.taskTransitioning = false;
+    this.strikeCooldown = 0.35;
+    this.pickupCooldown = 0.25;
     this.task = task;
     this.fuel = this.fuelMax;
-    mailUI.updateHud({ dispatchText: task.prompt });
+    this.van.body.setVelocity(0, 0);
+    mailUI.updateHud({ dispatchText: task.prompt, stopIdx: this.idx, totalStops: this.level.tasks.length });
     mailUI.setActionLabel(task.kind === 'direction' ? 'DROP' : 'HORN');
 
     if (task.kind === 'sequence') {
-      this.van.setPosition(640, 516).setRotation(0);
+      // Spawn Milo safely in open central park between the houses (y=186) and parcels (y=516)!
+      this.van.setPosition(640, 386).setRotation(0);
       const houseKeys = ['house_red', 'house_blue', 'house_green', 'house_gold', 'house_red'];
       task.items.forEach((num, i) => {
-        const hx = 280 + i * 180;
+        const hx = 300 + i * 170;
         const hy = 186;
-        this.worldNodes.push(this.add.image(hx, hy, houseKeys[i]).setScale(1.12).setDepth(12));
+        this.worldNodes.push(this.add.image(hx, hy, houseKeys[i]).setScale(1.1).setDepth(12));
         if (num === null) {
-          const glow = this.add.circle(hx, hy + 54, 34, 0xfacc15, 0.35).setStrokeStyle(4, 0xfacc15, 1).setDepth(11);
-          this.tweens.add({ targets: glow, scale: 1.15, duration: 550, yoyo: true, repeat: -1 });
+          const glow = this.add.circle(hx, hy + 56, 36, 0xfacc15, 0.36).setStrokeStyle(4, 0xfacc15, 1).setDepth(11);
+          this.tweens.add({ targets: glow, scale: 1.16, duration: 550, yoyo: true, repeat: -1 });
           const txt = this.makeWorldTag(hx, hy - 54, '?', { bgCol: 0xfacc15, borderCol: 0x92400e, textCol: '#3b2200', w: 68 });
           this.worldNodes.push(glow);
-          this.dropZones.push({ x: hx, y: hy + 48, r: 64, tagTxt: txt, type: 'sequence-house' });
+          this.dropZones.push({ x: hx, y: hy + 52, r: 62, tagTxt: txt, type: 'sequence-house' });
         } else {
           this.makeWorldTag(hx, hy - 54, `#${num}`);
         }
       });
 
       task.choices.forEach((val, i) => {
-        const px = 320 + i * 214; const py = 516;
-        const box = this.add.image(px, py, 'mail_parcel').setScale(1.26).setDepth(15);
+        const px = 340 + i * 200; const py = 516;
+        const box = this.add.image(px, py, 'mail_parcel').setScale(1.24).setDepth(15);
         const lbl = this.add.text(px, py - 2, `${val}`, { fontFamily: MAIL_FONT, fontSize: '23px', fontStyle: 'bold', color: '#ffffff', stroke: '#4a2c16', strokeThickness: 5 }).setOrigin(0.5).setDepth(16);
         this.worldNodes.push(box, lbl);
         this.pickups.push({ x: px, y: py, value: val, box, lbl, active: true });
@@ -228,11 +257,11 @@ export class GameScene extends Phaser.Scene {
     }
 
     if (task.kind === 'order-parcels') {
-      this.van.setPosition(640, 516).setRotation(0);
+      // Spawn Milo safely in open central park, well clear of all 5 parcels!
+      this.van.setPosition(640, 396).setRotation(0);
 
-      // Sleek Translucent 5-Slot Van Cargo Tray tucked cleanly at upper park edge (no clunky grey panel!)
       const trayG = this.add.graphics().setDepth(14);
-      trayG.fillStyle(0x0f172a, 0.72);
+      trayG.fillStyle(0x0f172a, 0.78);
       trayG.fillRoundedRect(GAME_WIDTH / 2 - 206, 76, 412, 48, 24);
       trayG.lineStyle(2, 0xffffff, 0.25);
       trayG.strokeRoundedRect(GAME_WIDTH / 2 - 206, 76, 412, 48, 24);
@@ -247,12 +276,12 @@ export class GameScene extends Phaser.Scene {
       }
 
       const spots = [
-        [270, 280], [640, 280], [1010, 280],
-        [360, 516], [920, 516],
+        [340, 278], [640, 278], [940, 278],
+        [410, 516], [870, 516],
       ];
       task.numbers.forEach((val, i) => {
         const [px, py] = spots[i];
-        const box = this.add.image(px, py, 'mail_parcel').setScale(1.32).setDepth(15);
+        const box = this.add.image(px, py, 'mail_parcel').setScale(1.3).setDepth(15);
         const lbl = this.add.text(px, py - 2, `${val}`, { fontFamily: MAIL_FONT, fontSize: '25px', fontStyle: 'bold', color: '#ffffff', stroke: '#4a2c16', strokeThickness: 5 }).setOrigin(0.5).setDepth(16);
         this.worldNodes.push(box, lbl);
         this.pickups.push({ x: px, y: py, value: val, box, lbl, active: true, mode: 'order-scoop' });
@@ -266,7 +295,7 @@ export class GameScene extends Phaser.Scene {
       const gx0 = GAME_WIDTH / 2 - (size * cell) / 2;
       const gy0 = 136;
       const gridG = this.add.graphics().setDepth(8);
-      gridG.fillStyle(0x1e293b, 0.88);
+      gridG.fillStyle(0x1e293b, 0.9);
       gridG.fillRoundedRect(gx0 - 14, gy0 - 14, size * cell + 28, size * cell + 28, 18);
       this.worldNodes.push(gridG);
 
@@ -283,18 +312,23 @@ export class GameScene extends Phaser.Scene {
           this.worldNodes.push(tile);
 
           if (isStart) {
-            this.worldNodes.push(this.add.text(cx, cy - 22, 'POST HQ', { fontFamily: MAIL_FONT, fontSize: '13px', fontStyle: 'bold', color: '#1d4ed8' }).setOrigin(0.5).setDepth(11));
+            this.worldNodes.push(this.add.text(cx, cy - 22, 'START', { fontFamily: MAIL_FONT, fontSize: '13px', fontStyle: 'bold', color: '#1d4ed8' }).setOrigin(0.5).setDepth(11));
           } else if (isBlock) {
             this.worldNodes.push(this.add.image(cx, cy, 'road_cone').setScale(1.15).setDepth(15));
-            const col = this.add.rectangle(cx, cy, cell - 14, cell - 14, 0, 0);
+            const col = this.add.rectangle(cx, cy, cell - 16, cell - 16, 0, 0);
             this.physics.add.existing(col, true);
             this.obstacles.add(col);
             this.worldNodes.push(col);
           } else {
-            this.worldNodes.push(this.add.text(cx, cy, `R${r + 1}C${c + 1}`, { fontFamily: MAIL_FONT, fontSize: '15px', fontStyle: 'bold', color: '#94a3b8' }).setOrigin(0.5).setDepth(11));
+            this.worldNodes.push(this.add.text(cx, cy, `R${r + 1}C${c + 1}`, { fontFamily: MAIL_FONT, fontSize: '14px', fontStyle: 'bold', color: '#94a3b8' }).setOrigin(0.5).setDepth(11));
           }
         }
       }
+
+      // Live glowing cell selector showing exactly which block Milo will deliver to!
+      this.gridHighlight = this.add.rectangle(0, 0, cell - 6, cell - 6, 0xfacc15, 0.22)
+        .setStrokeStyle(4, 0xfacc15, 1).setDepth(12);
+      this.worldNodes.push(this.gridHighlight);
 
       const sx = gx0 + task.start.col * cell + cell / 2;
       const sy = gy0 + task.start.row * cell + cell / 2;
@@ -304,8 +338,9 @@ export class GameScene extends Phaser.Scene {
     }
 
     if (task.kind === 'clock-time') {
-      this.van.setPosition(640, 540).setRotation(-Math.PI / 2);
-      const cx = 640; const cy = 376;
+      // Spawn Milo safely at bottom center, well away from all 4 corner houses!
+      this.van.setPosition(640, 560).setRotation(-Math.PI / 2);
+      const cx = 640; const cy = 360;
       const cg = this.add.graphics().setDepth(12);
       cg.fillStyle(0x1e3a8a, 1); cg.fillCircle(cx, cy, 98);
       cg.fillStyle(0xffffff, 1); cg.fillCircle(cx, cy, 86);
@@ -324,15 +359,15 @@ export class GameScene extends Phaser.Scene {
       this.worldNodes.push(cg);
 
       const corners = [
-        [248, 250, 'house_red'], [1032, 250, 'house_blue'],
-        [248, 504, 'house_green'], [1032, 504, 'house_gold'],
+        [340, 236, 'house_red'], [940, 236, 'house_blue'],
+        [340, 488, 'house_green'], [940, 488, 'house_gold'],
       ];
       task.choices.forEach((lbl, i) => {
         const [bx, by, hk] = corners[i];
         const house = this.add.image(bx, by - 16, hk).setScale(1.12).setDepth(12);
         this.makeWorldTag(bx, by + 40, lbl, { bgCol: 0x2563eb, borderCol: 0xffffff, textCol: '#ffffff', w: 176 });
         this.worldNodes.push(house);
-        this.dropZones.push({ x: bx, y: by + 20, r: 80, label: lbl, type: 'clock-bay' });
+        this.dropZones.push({ x: bx, y: by + 16, r: 72, label: lbl, type: 'clock-bay' });
       });
     }
   }
@@ -344,19 +379,15 @@ export class GameScene extends Phaser.Scene {
     const my = 12;
     const mw = 142;
     const mh = 84;
-    // Sleek dark GPS bezel with lush park green base
     g.fillStyle(0x0f172a, 0.9); g.fillRoundedRect(mx - 3, my - 3, mw + 6, mh + 6, 12);
     g.fillStyle(0x1e3a2f, 1); g.fillRoundedRect(mx, my, mw, mh, 10);
     g.lineStyle(2, 0x38bdf8, 0.85); g.strokeRoundedRect(mx, my, mw, mh, 10);
-    // Canal strip
     g.fillStyle(0x0ea5e9, 0.8); g.fillRect(mx + 2, my + mh - 12, mw - 4, 8);
-    // Mini avenues
     g.fillStyle(0x64748b, 1);
     g.fillRect(mx + 3, my + 27, mw - 6, 9);
     g.fillRect(mx + 3, my + 54, mw - 6, 9);
     g.fillRect(mx + 23, my + 3, 9, mh - 6);
     g.fillRect(mx + 109, my + 3, 9, mh - 6);
-    // Active parcels & drop zones
     const sx = mw / GAME_WIDTH;
     const sy = mh / GAME_HEIGHT;
     this.pickups.filter((p) => p.active).forEach((p) => {
@@ -365,7 +396,6 @@ export class GameScene extends Phaser.Scene {
     this.dropZones.forEach((d) => {
       g.fillStyle(0x4ade80, 1); g.fillCircle(mx + d.x * sx, my + d.y * sy, 3.8);
     });
-    // Live Milo van beacon
     g.fillStyle(0xffffff, 1); g.fillCircle(mx + this.van.x * sx, my + this.van.y * sy, 5.2);
     g.fillStyle(0xef4444, 1); g.fillCircle(mx + this.van.x * sx, my + this.van.y * sy, 3.6);
   }
@@ -376,6 +406,14 @@ export class GameScene extends Phaser.Scene {
     const r = Math.floor((py - gy0) / cell);
     if (r < 0 || r >= size || c < 0 || c >= size) return;
     if ((this.task.blocks || []).some((b) => b.row === r && b.col === c)) { audioManager.playSfx('wrong'); return; }
+
+    // Clicking the cell Milo is already standing on delivers immediately!
+    const vanC = Phaser.Math.Clamp(Math.floor((this.van.x - gx0) / cell), 0, size - 1);
+    const vanR = Phaser.Math.Clamp(Math.floor((this.van.y - gy0) / cell), 0, size - 1);
+    if (vanR === r && vanC === c) {
+      this.tryDropOrAct();
+      return;
+    }
     const tx = gx0 + c * cell + cell / 2;
     const ty = gy0 + r * cell + cell / 2;
     this.driveTarget = { x: tx, y: ty };
@@ -383,7 +421,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   tryDropOrAct() {
-    if (this.finished || !this.task) return;
+    if (this.finished || this.taskTransitioning || !this.task) return;
     if (this.task.kind === 'direction' && this.gridState) {
       const { size, cell, gx0, gy0 } = this.gridState;
       const c = Phaser.Math.Clamp(Math.floor((this.van.x - gx0) / cell), 0, size - 1);
@@ -393,8 +431,11 @@ export class GameScene extends Phaser.Scene {
       else this.registerStrike(res.message);
       return;
     }
-    audioManager.playHorn();
-    this.popBanner(this.van.x, this.van.y - 36, 'BEEP BEEP!', '#fde047');
+    if (this.hornCooldown <= 0) {
+      this.hornCooldown = 0.6;
+      audioManager.playHorn();
+      this.popBanner(this.van.x, this.van.y - 36, 'BEEP BEEP!', '#fde047');
+    }
   }
 
   finishRoute() {
@@ -404,13 +445,23 @@ export class GameScene extends Phaser.Scene {
     const stars = this.strikes >= 3 ? 0 : calculateMailStars({ delivered: this.idx, total: this.level.tasks.length, mistakes: this.mistakes });
     if (stars > 0) this.progress.recordCompletion(this.levelId, { stars, totalLevels: LEVELS.length });
     mailUI.clear();
-    this.scene.start('CompletionScene', { levelId: this.levelId, stars, delivered: this.idx, total: this.level.tasks.length, coinsEarned: this.coinsEarned });
+    this.scene.start('CompletionScene', {
+      levelId: this.levelId,
+      stars,
+      delivered: Math.min(this.idx, this.level.tasks.length),
+      total: this.level.tasks.length,
+      coinsEarned: this.coinsEarned,
+    });
   }
 
   update(_t, delta) {
     if (this.finished) return;
     const dt = delta / 1000;
     stepTownWorld(this, dt);
+
+    if (this.strikeCooldown > 0) this.strikeCooldown = Math.max(0, this.strikeCooldown - dt);
+    if (this.pickupCooldown > 0) this.pickupCooldown = Math.max(0, this.pickupCooldown - dt);
+    if (this.hornCooldown > 0) this.hornCooldown = Math.max(0, this.hornCooldown - dt);
 
     // Advance in-game town clock smoothly
     this.clockAccum += dt;
@@ -420,59 +471,20 @@ export class GameScene extends Phaser.Scene {
       mailUI.updateHud({ clockText: this.formatTownClock() });
     }
 
-    // 1. Smooth Driving Acceleration & Turning
-    const maxSpeed = this.progress.hasUpgrade('turboEngine') ? 430 : 340;
-    const accel = 1150;
-    let ix = 0; let iy = 0;
-    if (this.cursors.left.isDown || this.keys.a.isDown) ix -= 1;
-    if (this.cursors.right.isDown || this.keys.d.isDown) ix += 1;
-    if (this.cursors.up.isDown || this.keys.w.isDown) iy -= 1;
-    if (this.cursors.down.isDown || this.keys.s.isDown) iy += 1;
-
-    if (ix !== 0 || iy !== 0) {
-      this.driveTarget = null;
-      this.driveMarker.setVisible(false);
-      const len = Math.hypot(ix, iy);
-      this.van.body.setAcceleration((ix / len) * accel, (iy / len) * accel);
-      this.van.body.setMaxVelocity(maxSpeed, maxSpeed);
-    } else if (this.driveTarget) {
-      const dist = Phaser.Math.Distance.Between(this.van.x, this.van.y, this.driveTarget.x, this.driveTarget.y);
-      if (dist < 16) {
-        this.van.body.setAcceleration(0, 0);
-        this.van.body.setVelocity(0, 0);
-        this.driveTarget = null;
-        this.driveMarker.setVisible(false);
-      } else {
-        const ang = Phaser.Math.Angle.Between(this.van.x, this.van.y, this.driveTarget.x, this.driveTarget.y);
-        this.van.body.setVelocity(Math.cos(ang) * maxSpeed, Math.sin(ang) * maxSpeed);
-        this.van.body.setAcceleration(0, 0);
-      }
-    } else {
-      this.van.body.setAcceleration(0, 0);
-    }
-
-    const curSpeed = this.van.body.velocity.length();
-    if (curSpeed > 18) {
-      this.van.setRotation(Math.atan2(this.van.body.velocity.y, this.van.body.velocity.x));
-      if (Math.random() < 0.14) {
-        const puff = this.add.circle(this.van.x - Math.cos(this.van.rotation) * 32, this.van.y - Math.sin(this.van.rotation) * 32, 5, 0xf8fafc, 0.55).setDepth(24);
-        this.tweens.add({ targets: puff, alpha: 0, scale: 1.8, duration: 360, onComplete: () => puff.destroy() });
-      }
-    }
-
-    this.roofWrap.setPosition(this.van.x, this.van.y - 28);
-
-    // 2. Ambient AI Traffic Cars & Sidewalk Pedestrians
+    // Ambient AI Traffic Cars & Sidewalk Pedestrians
     const showTraffic = this.task?.kind !== 'direction';
     this.trafficCars.forEach((car) => {
       car.sp.setVisible(showTraffic);
       if (!showTraffic) return;
-      car.sp.x += car.vx * dt;
-      if (car.vx > 0 && car.sp.x > GAME_WIDTH + 60) car.sp.x = -60;
-      if (car.vx < 0 && car.sp.x < -60) car.sp.x = GAME_WIDTH + 60;
-      if (Phaser.Math.Distance.Between(this.van.x, this.van.y, car.sp.x, car.sp.y) < 42) {
+      // Yield politely when Milo is right in front so traffic never unfairly rams the player!
+      const dist = Phaser.Math.Distance.Between(this.van.x, this.van.y, car.sp.x, car.sp.y);
+      if (dist > 78) {
+        car.sp.y += car.vy * dt;
+        if (car.vy > 0 && car.sp.y > GAME_HEIGHT + 50) car.sp.y = -50;
+        if (car.vy < 0 && car.sp.y < -50) car.sp.y = GAME_HEIGHT + 50;
+      } else if (dist < 46 && this.hornCooldown <= 0) {
+        this.hornCooldown = 1.4;
         audioManager.playHorn();
-        this.van.body.velocity.scale(-0.4);
       }
     });
     this.pedestrians.forEach((ped) => {
@@ -480,47 +492,115 @@ export class GameScene extends Phaser.Scene {
       if (ped.sp.x > ped.maxX || ped.sp.x < ped.minX) ped.vx *= -1;
     });
 
-    // 3. Drive-over pickups & physical rack loading
-    for (const p of this.pickups) {
-      if (!p.active) continue;
-      if (Phaser.Math.Distance.Between(this.van.x, this.van.y, p.x, p.y) < 52) {
-        if (p.mode === 'order-scoop') {
-          const res = evaluateDelivery(this.task, { step: this.orderStep, value: p.value });
-          if (res.correct) {
-            p.active = false;
-            p.box.setVisible(false);
-            p.lbl.setVisible(false);
-            const slot = this.rackSlots[this.orderStep];
-            if (slot) {
-              slot.rect.setFillStyle(0x22c55e).setStrokeStyle(2, 0xffffff);
-              slot.txt.setText(`#${p.value}`).setColor('#ffffff');
+    if (this.taskTransitioning) {
+      this.drawMiniMap();
+      return;
+    }
+
+    // 1. Crisp, Responsive Arcade Top-Down Driving
+    const maxSpeed = this.progress.hasUpgrade('turboEngine') ? 400 : 320;
+    let ix = 0; let iy = 0;
+    if (this.cursors.left.isDown || this.keys.a.isDown) ix -= 1;
+    if (this.cursors.right.isDown || this.keys.d.isDown) ix += 1;
+    if (this.cursors.up.isDown || this.keys.w.isDown) iy -= 1;
+    if (this.cursors.down.isDown || this.keys.s.isDown) iy += 1;
+
+    let targetVx = 0; let targetVy = 0;
+    if (ix !== 0 || iy !== 0) {
+      this.driveTarget = null;
+      this.driveMarker.setVisible(false);
+      const len = Math.hypot(ix, iy);
+      targetVx = (ix / len) * maxSpeed;
+      targetVy = (iy / len) * maxSpeed;
+    } else if (this.driveTarget) {
+      const dist = Phaser.Math.Distance.Between(this.van.x, this.van.y, this.driveTarget.x, this.driveTarget.y);
+      if (dist < 14) {
+        this.driveTarget = null;
+        this.driveMarker.setVisible(false);
+      } else {
+        const ang = Phaser.Math.Angle.Between(this.van.x, this.van.y, this.driveTarget.x, this.driveTarget.y);
+        targetVx = Math.cos(ang) * maxSpeed;
+        targetVy = Math.sin(ang) * maxSpeed;
+      }
+    }
+
+    const blend = Math.min(1, dt * 14);
+    const nextVx = Phaser.Math.Linear(this.van.body.velocity.x, targetVx, blend);
+    const nextVy = Phaser.Math.Linear(this.van.body.velocity.y, targetVy, blend);
+    this.van.body.setVelocity(Math.abs(nextVx) < 4 ? 0 : nextVx, Math.abs(nextVy) < 4 ? 0 : nextVy);
+
+    const curSpeed = this.van.body.velocity.length();
+    if (curSpeed > 20) {
+      const targetRot = Math.atan2(this.van.body.velocity.y, this.van.body.velocity.x);
+      this.van.setRotation(Phaser.Math.Angle.RotateTo(this.van.rotation, targetRot, dt * 12));
+      if (Math.random() < 0.12) {
+        const puff = this.add.circle(this.van.x - Math.cos(this.van.rotation) * 32, this.van.y - Math.sin(this.van.rotation) * 32, 4.5, 0xf8fafc, 0.5).setDepth(24);
+        this.tweens.add({ targets: puff, alpha: 0, scale: 1.8, duration: 340, onComplete: () => puff.destroy() });
+      }
+    }
+
+    this.roofWrap.setPosition(this.van.x, this.van.y - 28);
+
+    // Update live 5x5 GPS grid cell highlight
+    if (this.task?.kind === 'direction' && this.gridState && this.gridHighlight) {
+      const { size, cell, gx0, gy0 } = this.gridState;
+      const c = Phaser.Math.Clamp(Math.floor((this.van.x - gx0) / cell), 0, size - 1);
+      const r = Phaser.Math.Clamp(Math.floor((this.van.y - gy0) / cell), 0, size - 1);
+      this.gridHighlight.setPosition(gx0 + c * cell + cell / 2, gy0 + r * cell + cell / 2);
+    }
+
+    // 2. Drive-over pickups & physical rack loading (with cooldown protection!)
+    if (this.pickupCooldown <= 0) {
+      for (const p of this.pickups) {
+        if (!p.active) continue;
+        if (Phaser.Math.Distance.Between(this.van.x, this.van.y, p.x, p.y) < 46) {
+          if (p.mode === 'order-scoop') {
+            const res = evaluateDelivery(this.task, { step: this.orderStep, value: p.value });
+            if (res.correct) {
+              p.active = false;
+              p.box.setVisible(false);
+              p.lbl.setVisible(false);
+              this.pickupCooldown = 0.25;
+              const slot = this.rackSlots[this.orderStep];
+              if (slot) {
+                slot.rect.setFillStyle(0x22c55e).setStrokeStyle(2, 0xffffff);
+                slot.txt.setText(`#${p.value}`).setColor('#ffffff');
+              }
+              this.orderStep += 1;
+              audioManager.playSfx('pearl', { rate: 1 + this.orderStep * 0.08 });
+              this.sparkleBurst(p.x, p.y);
+              this.popBanner(p.x, p.y - 24, `LOADED #${p.value}`, '#86efac');
+              if (res.done) this.completeTask(res.message);
+            } else {
+              // Gentle push-back away from wrong parcel + strike cooldown prevents double strikes!
+              const ang = Phaser.Math.Angle.Between(p.x, p.y, this.van.x, this.van.y);
+              this.van.x += Math.cos(ang) * 34;
+              this.van.y += Math.sin(ang) * 34;
+              this.driveTarget = null;
+              this.driveMarker.setVisible(false);
+              this.registerStrike(res.message);
             }
-            this.orderStep += 1;
-            audioManager.playSfx('pearl', { rate: 1 + this.orderStep * 0.08 });
-            this.sparkleBurst(p.x, p.y);
-            this.popBanner(p.x, p.y - 24, `LOADED #${p.value}`, '#86efac');
-            if (res.done) this.completeTask(res.message);
+            break;
           } else {
-            this.van.x += (this.van.x < p.x ? -44 : 44);
-            this.van.y += (this.van.y < p.y ? -44 : 44);
-            this.driveTarget = null;
-            this.registerStrike(res.message);
+            // Sequence parcel pickup (only trigger if switching to a different value)
+            if (!this.carriedParcel || this.carriedParcel.value !== p.value) {
+              this.carriedParcel = { value: p.value };
+              this.roofNum.setText(`${p.value}`);
+              this.roofWrap.setVisible(true);
+              this.pickupCooldown = 0.45;
+              audioManager.playSfx('pearl');
+              this.popBanner(p.x, p.y - 26, `LOADED #${p.value}! DRIVE TO [ ? ]`, '#fde047');
+            }
+            break;
           }
-        } else {
-          this.carriedParcel = { value: p.value };
-          this.roofNum.setText(`${p.value}`);
-          this.roofWrap.setVisible(true);
-          audioManager.playSfx('pearl');
-          this.popBanner(p.x, p.y - 24, `LOADED #${p.value}! DRIVE TO [ ? ]`, '#fde047');
-          this.van.y -= 28;
-          this.driveTarget = null;
         }
       }
     }
 
-    if (this.task?.kind === 'sequence' && this.carriedParcel) {
+    // 3. Sequence delivery & Clock house delivery
+    if (this.task?.kind === 'sequence' && this.carriedParcel && !this.taskTransitioning) {
       const dz = this.dropZones[0];
-      if (dz && Phaser.Math.Distance.Between(this.van.x, this.van.y, dz.x, dz.y) < 62) {
+      if (dz && Phaser.Math.Distance.Between(this.van.x, this.van.y, dz.x, dz.y) < 58) {
         const res = evaluateDelivery(this.task, { answer: this.carriedParcel.value });
         if (res.correct) {
           dz.tagTxt.setText(`#${this.carriedParcel.value}`);
@@ -528,19 +608,22 @@ export class GameScene extends Phaser.Scene {
         } else {
           this.carriedParcel = null;
           this.roofWrap.setVisible(false);
-          this.van.y += 55;
+          this.van.y += 68;
           this.driveTarget = null;
+          this.driveMarker.setVisible(false);
           this.registerStrike(res.message);
         }
       }
-    } else if (this.task?.kind === 'clock-time') {
+    } else if (this.task?.kind === 'clock-time' && !this.taskTransitioning) {
       for (const dz of this.dropZones) {
-        if (Phaser.Math.Distance.Between(this.van.x, this.van.y, dz.x, dz.y) < 64) {
+        if (Phaser.Math.Distance.Between(this.van.x, this.van.y, dz.x, dz.y) < 62) {
           const res = evaluateDelivery(this.task, { label: dz.label });
-          if (res.correct) this.completeTask(res.message);
-          else {
-            this.van.setPosition(640, 540);
+          if (res.correct) {
+            this.completeTask(res.message);
+          } else {
+            this.van.setPosition(640, 560);
             this.driveTarget = null;
+            this.driveMarker.setVisible(false);
             this.registerStrike(res.message);
           }
           break;

@@ -131,10 +131,10 @@ export function drawTownWorld(scene, { showPlazaFountain = true } = {}) {
     [1146, 418], [1224, 376], [380, 592], [870, 592],
   ].forEach(([tx, ty]) => scene.add.image(tx, ty, 'town_tree').setScale(1.0).setDepth(6));
 
-  // Soft drifting cloud shadows across the sunlit town!
+  // Soft drifting cloud shadows across the sunlit town (kept at depth 8 so UI/cards ALWAYS sit cleanly on top!)
   scene.cloudShadows = [
-    scene.add.image(220, 180, 'cloud_shadow').setScale(1.5).setDepth(55),
-    scene.add.image(880, 460, 'cloud_shadow').setScale(1.8).setDepth(55),
+    scene.add.image(220, 180, 'cloud_shadow').setScale(1.5).setDepth(8),
+    scene.add.image(880, 460, 'cloud_shadow').setScale(1.8).setDepth(8),
   ];
 }
 
