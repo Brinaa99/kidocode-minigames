@@ -1,0 +1,129 @@
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body {
+  width: 100%; height: 100%; overflow: hidden;
+  background: #2a1a17;
+  font-family: 'Pixelify Sans', 'Trebuchet MS', sans-serif;
+  color: #fff6e5; user-select: none;
+}
+#game-shell {
+  position: relative; width: 100%; height: 100dvh; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  background: #2a1a17;
+}
+#game-container { position: relative; width: 100%; height: 100%; }
+
+#tb-ui {
+  position: fixed; inset: 0; pointer-events: none; z-index: 30;
+  display: flex; flex-direction: column; justify-content: space-between;
+  padding: 8px 14px 12px;
+}
+
+/* Minimal Cozy Timber Cooking-Game Top Strip */
+.tb-hud-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+
+.tb-timber-pill {
+  pointer-events: auto;
+  display: flex; align-items: center; gap: 10px;
+  background: rgba(54, 28, 18, 0.88);
+  border: 2.5px solid #e0a96d;
+  border-radius: 999px;
+  padding: 4px 14px 4px 6px;
+  font-size: 14px; font-weight: 700; color: #fff6e5;
+  box-shadow: 0 4px 12px rgba(24, 10, 6, 0.45);
+}
+.tb-day-tag {
+  background: #c84b5c; border: 1.5px solid #ffe066;
+  border-radius: 999px; padding: 2px 10px;
+  color: #fff9e6; font-size: 13px;
+}
+.tb-dot { width: 4px; height: 4px; border-radius: 50%; background: rgba(255, 224, 102, 0.5); }
+.tb-coin { color: #ffe066; }
+.tb-streak {
+  background: #2a9d8f; color: #ffffff; border-radius: 999px;
+  padding: 1px 8px; font-size: 12px;
+}
+.tb-heart { font-size: 15px; margin: 0 1px; line-height: 1; }
+.tb-heart.on { color: #ff6b81; }
+.tb-heart.off { color: #5c3a2e; }
+
+.tb-hud-right { display: flex; align-items: center; gap: 6px; pointer-events: auto; }
+.tb-mini-btn {
+  border: 2px solid #e0a96d;
+  background: rgba(54, 28, 18, 0.88);
+  color: #fff6e5; border-radius: 10px;
+  padding: 4px 10px; font-family: inherit; font-weight: 700; font-size: 13px;
+  cursor: pointer; transition: transform 0.1s, background 0.1s;
+  box-shadow: 0 3px 8px rgba(24, 10, 6, 0.35);
+}
+.tb-mini-btn:hover { background: #8c4e2a; transform: translateY(-1px); }
+.tb-mini-btn.recipe { background: #2a7f62; border-color: #a7f3d0; }
+.tb-mini-btn.exit { background: #9e2a3b; border-color: #fda4af; }
+
+/* Compact Circular Bottom-Right Action Button (Zero bulky bottom tip bar!) */
+.tb-bottom-corner {
+  display: flex; justify-content: flex-end; align-items: flex-end;
+}
+.tb-act-fab {
+  pointer-events: auto;
+  width: 66px; height: 66px; border-radius: 50%;
+  border: 3px solid #ffe066;
+  background: linear-gradient(180deg, #b86634, #7a3e1d);
+  color: #fff9e6; font-family: inherit; font-weight: 700;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  cursor: pointer; line-height: 1.05;
+  box-shadow: 0 6px 14px rgba(24, 10, 6, 0.5);
+  transition: transform 0.1s, filter 0.1s;
+}
+.tb-act-fab span:first-child { font-size: 15px; }
+.tb-act-fab span:last-child { font-size: 10px; color: #ffe066; }
+.tb-act-fab:hover { transform: scale(1.06); filter: brightness(1.08); }
+.tb-act-fab:active { transform: scale(0.95); }
+
+/* Cozy Parchment Modals (Recipe Book, Bakery Shop, Audio Settings only) */
+.tb-modal-bg {
+  position: fixed; inset: 0; pointer-events: auto;
+  background: rgba(24, 12, 8, 0.68);
+  backdrop-filter: blur(4px);
+  display: flex; align-items: center; justify-content: center; z-index: 50;
+}
+.tb-modal {
+  width: min(420px, 92vw);
+  background: #fff7e6;
+  border: 4px solid #8c4e2a;
+  border-radius: 18px;
+  padding: 18px 22px; text-align: center; color: #4a2818;
+  box-shadow: 0 18px 42px rgba(20, 10, 6, 0.55);
+}
+.tb-modal.wide { width: min(600px, 94vw); }
+.tb-modal-title { font-size: 25px; color: #8c2f39; margin-bottom: 10px; }
+.tb-set-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; font-size: 17px; font-weight: 700; }
+.tb-set-row input[type='range'] { width: 155px; accent-color: #c2410c; }
+
+.tb-book-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: left; }
+.tb-recipe-card {
+  background: #fef3dc; border: 2px solid #d49a6a; border-radius: 10px; padding: 9px 11px;
+  display: flex; flex-direction: column; gap: 4px; font-size: 14px;
+}
+.tb-recipe-card strong { color: #8c2f39; font-size: 15px; }
+
+.tb-shop-bal {
+  background: #4a2818; color: #ffe066; display: inline-block; padding: 4px 14px; border-radius: 999px; margin-bottom: 10px; font-size: 15px;
+}
+.tb-shop-list { display: flex; flex-direction: column; gap: 8px; }
+.tb-shop-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: #fef3dc; border: 2px solid #d49a6a; border-radius: 10px; padding: 8px 11px;
+}
+.tb-btn {
+  border: 2px solid #4a2818; border-radius: 10px; padding: 6px 14px;
+  font-family: inherit; font-weight: 700; font-size: 14px; color: #fff9e6;
+  cursor: pointer; transition: transform 0.1s, filter 0.1s;
+}
+.tb-btn:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+.tb-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.tb-btn.wood { background: #8c4e2a; }
+.tb-btn.green { background: #2a7f62; }
+.tb-btn.red { background: #b33247; }
+.tb-owned { font-weight: 700; color: #15803d; padding: 4px 10px; background: #dcfce7; border-radius: 8px; font-size: 13px; }

@@ -33,7 +33,7 @@ jobs:
           for dir in */; do
             name="${dir%/}"
             case "$name" in
-              .git|.github|.agents|_site|circuit-breakers|echoes-of-the-deep|alchemists-workshop|shadow-blade-2d|wildwood|number-labyrinth|bubble-bay-rescue)
+              .git|.github|.agents|_site|circuit-breakers|echoes-of-the-deep|alchemists-workshop|shadow-blade-2d|wildwood|number-labyrinth|bubble-bay-rescue|tiny-bakers|monster-mail-express|toybox-trouble|carnival-quest)
                 continue
                 ;;
               *)
@@ -43,7 +43,7 @@ jobs:
           done
 
           # Build and copy the Vite + Phaser 3 / Three.js games
-          for game in circuit-breakers echoes-of-the-deep shadow-blade-2d wildwood number-labyrinth bubble-bay-rescue; do
+          for game in circuit-breakers echoes-of-the-deep shadow-blade-2d wildwood number-labyrinth bubble-bay-rescue tiny-bakers monster-mail-express toybox-trouble carnival-quest; do
             pushd "$game"
             npm ci
             npm test
@@ -100,7 +100,23 @@ jobs:
                 </a>
                 <a class="card" href="./bubble-bay-rescue/">
                   <b>Bubble Bay Rescue</b>
-                  <span>16-bit 2D underwater Year 1 Mathematics adventure in Phaser 3.</span>
+                  <span>2D underwater Year 1 Mathematics adventure in Phaser 3.</span>
+                </a>
+                <a class="card" href="./tiny-bakers/">
+                  <b>Tiny Bakers</b>
+                  <span>Cozy bakery sim: counting, adding &amp; cake fractions.</span>
+                </a>
+                <a class="card" href="./monster-mail-express/">
+                  <b>Monster Mail Express</b>
+                  <span>Town delivery driving: sequences, ordering, directions &amp; time.</span>
+                </a>
+                <a class="card" href="./toybox-trouble/">
+                  <b>Toybox Trouble</b>
+                  <span>Mechanical toy factory: 2D/3D shapes, patterns &amp; comparing.</span>
+                </a>
+                <a class="card" href="./carnival-quest/">
+                  <b>Carnival Quest</b>
+                  <span>Twilight carnival: Malaysian money, time &amp; measurement.</span>
                 </a>
               </div>
             </div>
